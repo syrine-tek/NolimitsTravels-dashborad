@@ -1,0 +1,232 @@
+.reservations-module {
+  color: #34483b;
+}
+
+.reservations-storage-note,
+.reservations-storage-error {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 7px;
+  background: #f0f2ed;
+  color: #687568;
+  font-size: 12px;
+}
+
+.reservations-storage-error {
+  background: #fbefed;
+  color: #9b4540;
+}
+
+.reservation-form,
+.reservation-empty {
+  margin-bottom: 28px;
+  padding: 22px;
+  border: 1px solid #e6e7df;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.reservation-form h2,
+.reservations-list-header h2 {
+  margin-bottom: 16px;
+  font-family: Georgia, serif;
+  font-size: 18px;
+}
+
+.reservations-list-header h2 {
+  margin: 0;
+}
+
+.reservations-list-header h2 span {
+  color: #899078;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+}
+
+.reservation-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.reservation-form-grid label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: #687568;
+  font-size: 12px;
+}
+
+.reservation-form-grid input,
+.reservation-form-grid select,
+.reservation-form-grid textarea,
+.reservations-list-header input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dedfd6;
+  border-radius: 7px;
+  background: #fbfbf8;
+  color: #34483b;
+  font: inherit;
+}
+
+.reservation-form-grid textarea {
+  resize: vertical;
+}
+
+.reservation-location-feedback,
+.reservation-location-error {
+  font-size: 11px;
+}
+
+.reservation-location-feedback {
+  color: #858b80;
+}
+
+.reservation-location-error {
+  color: #9b4540;
+}
+
+.reservation-wide-field {
+  grid-column: 1 / -1;
+}
+
+.reservation-form-actions,
+.reservation-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reservation-form-actions {
+  margin-top: 18px;
+}
+
+.reservation-primary-button,
+.reservation-secondary-button,
+.reservation-actions button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #34483b;
+  color: #fff;
+  font-size: 12px;
+}
+
+.reservation-secondary-button {
+  border: 1px solid #dedfd6;
+  background: #fff;
+  color: #53634f;
+}
+
+.reservation-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #687568;
+}
+
+.reservations-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.reservations-list-header input {
+  max-width: 380px;
+}
+
+.reservations-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #eae7dc;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.reservations-table {
+  min-width: 1000px;
+}
+
+.reservations-table td {
+  white-space: normal;
+}
+
+.reservation-payment-status,
+.reservation-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f6f0e2;
+  color: #a18550;
+  font-size: 10px;
+}
+
+.reservation-payment-status.paid,
+.reservation-status.confirmed {
+  background: #e9f1e8;
+  color: #547451;
+}
+
+.reservation-status.cancelled {
+  background: #fbefed;
+  color: #9b4540;
+}
+
+.reservation-actions button {
+  padding: 7px 10px;
+}
+
+.reservation-actions .reservation-delete-button {
+  background: #fbefed;
+  color: #9b4540;
+}
+
+.reservations-module .reservation-empty:last-child {
+  justify-content: center;
+  border-style: dashed;
+  color: #858b80;
+  text-align: center;
+}
+
+.reservations-rtl {
+  direction: rtl;
+}
+
+.reservations-rtl .reservations-table,
+.reservations-rtl .reservation-form {
+  text-align: right;
+}
+
+@media (max-width: 650px) {
+  .reservation-form,
+  .reservation-empty {
+    padding: 16px;
+  }
+
+  .reservation-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-wide-field {
+    grid-column: 1;
+  }
+
+  .reservations-list-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .reservations-list-header input {
+    max-width: none;
+  }
+
+  .reservation-empty {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

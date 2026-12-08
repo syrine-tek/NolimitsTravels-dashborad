@@ -1,0 +1,235 @@
+.cashbook-module {
+  color: #34483b;
+}
+
+.cashbook-heading,
+.cashbook-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.cashbook-date,
+.cashbook-form-grid label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: #687568;
+  font-size: 12px;
+}
+
+.cashbook-date {
+  min-width: 190px;
+}
+
+.cashbook-storage-error {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 7px;
+  background: #f0f2ed;
+}
+
+.cashbook-storage-error {
+  background: #fbefed;
+  color: #9b4540;
+}
+
+.cashbook-date input,
+.cashbook-form-grid input,
+.cashbook-form-grid select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dedfd6;
+  border-radius: 7px;
+  background: #fbfbf8;
+  color: #34483b;
+  font: inherit;
+}
+
+.cashbook-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.cashbook-total-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #e6e7df;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.cashbook-total-card span {
+  color: #687568;
+  font-size: 12px;
+}
+
+.cashbook-total-card strong {
+  font-size: clamp(18px, 2vw, 26px);
+  overflow-wrap: anywhere;
+}
+
+.income-total strong,
+.cashbook-amount.income {
+  color: #547451;
+}
+
+.expense-total strong,
+.cashbook-amount.expense {
+  color: #a54b4b;
+}
+
+.balance-total strong {
+  color: #34483b;
+}
+
+.balance-total.negative strong {
+  color: #a54b4b;
+}
+
+.cashbook-form {
+  margin-bottom: 28px;
+  padding: 22px;
+  border: 1px solid #e6e7df;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cashbook-form h3,
+.cashbook-table-heading h3 {
+  margin: 0 0 16px;
+  font-family: Georgia, serif;
+  font-size: 18px;
+}
+
+.cashbook-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cashbook-form-actions,
+.cashbook-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cashbook-form-actions {
+  margin-top: 18px;
+}
+
+.cashbook-primary-button,
+.cashbook-secondary-button,
+.cashbook-actions button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #34483b;
+  color: #fff;
+  font-size: 12px;
+}
+
+.cashbook-secondary-button {
+  border: 1px solid #dedfd6;
+  background: #fff;
+  color: #53634f;
+}
+
+.cashbook-table-heading {
+  margin-bottom: 12px;
+}
+
+.cashbook-table-heading h3 {
+  margin-bottom: 0;
+}
+
+.cashbook-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #eae7dc;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.cashbook-table {
+  min-width: 900px;
+}
+
+.cashbook-table td {
+  white-space: normal;
+}
+
+.cashbook-type {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #e9f1e8;
+  color: #547451;
+  font-size: 10px;
+}
+
+.cashbook-type.expense {
+  background: #fbefed;
+  color: #9b4540;
+}
+
+.cashbook-amount {
+  font-weight: 700;
+  white-space: nowrap !important;
+}
+
+.cashbook-actions button {
+  padding: 7px 10px;
+}
+
+.cashbook-actions .cashbook-delete-button {
+  background: #fbefed;
+  color: #9b4540;
+}
+
+.cashbook-empty {
+  height: 110px;
+  color: #858b80;
+  text-align: center;
+}
+
+.cashbook-rtl {
+  direction: rtl;
+}
+
+.cashbook-rtl .cashbook-table,
+.cashbook-rtl .cashbook-form {
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .cashbook-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cashbook-date {
+    min-width: 0;
+  }
+
+  .cashbook-totals {
+    grid-template-columns: 1fr;
+  }
+
+  .cashbook-form {
+    padding: 16px;
+  }
+
+  .cashbook-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

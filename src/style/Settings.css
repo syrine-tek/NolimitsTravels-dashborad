@@ -1,0 +1,104 @@
+.settings-page {
+  max-width: 900px;
+}
+
+.settings-section {
+  padding: 22px 0;
+  border-top: 1px solid #e6e7df;
+}
+
+.settings-section h2 {
+  margin: 0 0 7px;
+  color: #34483b;
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+}
+
+.settings-section > p {
+  margin: 0 0 22px;
+  color: #858b80;
+  font-size: 12px;
+}
+
+.settings-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.settings-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: #687568;
+  font-size: 12px;
+}
+
+.settings-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.settings-field input,
+.settings-field select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dedfd6;
+  border-radius: 6px;
+  background: #fff;
+  color: #34483b;
+  font: inherit;
+}
+
+.settings-language {
+  max-width: 360px;
+  margin-top: 24px;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #e6e7df;
+}
+
+.settings-save,
+.settings-reset {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #34483b;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.settings-save {
+  background: #34483b;
+  color: #fff;
+}
+
+.settings-reset {
+  background: #fff;
+  color: #34483b;
+}
+
+.settings-saved {
+  color: #547451;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .settings-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-field.full-width {
+    grid-column: auto;
+  }
+}
