@@ -9,7 +9,7 @@ const readHiddenPassword = () =>
     }
 
     let password = "";
-    process.stdout.write("Administrator password (minimum 16 characters): ");
+    process.stdout.write("Administrator password (minimum 8 characters): ");
     input.setRawMode(true);
     input.setEncoding("utf8");
     input.resume();

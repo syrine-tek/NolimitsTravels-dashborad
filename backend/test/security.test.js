@@ -42,6 +42,12 @@ test("password hashes verify without storing the password", async () => {
   assert.equal(await verifyPassword("incorrect-password", hash), false);
 });
 
+test("administrator passwords require at least 8 characters", async () => {
+  await assert.rejects(hashPassword("1234567"), /8 to 1024 characters/);
+  const hash = await hashPassword("12345678");
+  assert.equal(await verifyPassword("12345678", hash), true);
+});
+
 test("access tokens are signed, scoped to the admin, and expire", async () => {
   await setAuthenticationEnvironment();
   const settings = {

@@ -40,8 +40,8 @@ const getAuthenticationSettings = () => {
 };
 
 const hashPassword = async (password) => {
-  if (typeof password !== "string" || password.length < 16 || password.length > 1024) {
-    throw new Error("The administrator password must contain 16 to 1024 characters");
+  if (typeof password !== "string" || password.length < 8 || password.length > 1024) {
+    throw new Error("The administrator password must contain 8 to 1024 characters");
   }
 
   const salt = crypto.randomBytes(16);

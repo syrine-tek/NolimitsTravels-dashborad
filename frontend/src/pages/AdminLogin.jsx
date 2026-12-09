@@ -2,6 +2,8 @@ import { useState } from "react";
 import logo from "../assets/logo.png";
 import "../style/AdminLogin.css";
 
+const DEFAULT_ADMIN_EMAIL = "nolimits.teboulba@gmail.com";
+
 const copy = {
   fr: {
     title: "Connexion administrateur",
@@ -33,7 +35,7 @@ const copy = {
 };
 
 function AdminLogin({ language, onLanguageChange, onSubmit, error }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(DEFAULT_ADMIN_EMAIL);
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const labels = copy[language] || copy.fr;
@@ -74,6 +76,7 @@ function AdminLogin({ language, onLanguageChange, onSubmit, error }) {
             type="password"
             autoComplete="current-password"
             required
+            minLength="8"
             maxLength="1024"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
