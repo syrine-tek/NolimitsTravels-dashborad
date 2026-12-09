@@ -14,6 +14,8 @@ const { requireAuthentication } = require("./utils/auth");
 const DocumentCounter = require("./models/DocumentCounter");
 
 const app = express();
+app.set("trust proxy", 1);
+
 const allowedOrigin = process.env.CLIENT_URL?.trim();
 
 app.use(helmet());
