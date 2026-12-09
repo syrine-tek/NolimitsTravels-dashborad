@@ -29,9 +29,10 @@ npm install
 npm run dev
 ```
 
-Dans un second terminal, à la racine du projet :
+Dans un second terminal :
 
 ```bash
+cd frontend
 npm install
 npm run dev
 ```
@@ -53,7 +54,7 @@ Déployez d’abord l’API sur Render et attendez que son contrôle de santé r
 
 ### 2. Vercel (frontend)
 
-- Importez le même dépôt dans Vercel avec le répertoire racine du projet à la racine du dépôt. Utilisez `npm run build` pour la commande de build et `dist` comme répertoire de sortie.
+- Importez le même dépôt dans Vercel et définissez **Root Directory** sur `frontend`. Utilisez `npm run build` pour la commande de build et `dist` comme répertoire de sortie.
 - Ajoutez `VITE_API_URL` aux variables d’environnement **Production** (et **Preview** si vous déployez des previews). Sa valeur doit être l’URL Render copiée à l’étape précédente, suivie de `/api`, par exemple `https://votre-api.onrender.com/api`.
 - Redéployez Vercel après avoir enregistré la variable : Vite l’intègre au build. Ne mettez ni `MONGO_URI` ni un mot de passe dans Vercel ou dans le frontend.
 
@@ -62,23 +63,32 @@ Après chaque déploiement, testez d’abord `https://<URL-RENDER>/api/health`, 
 ## Commandes utiles
 
 ```bash
-npm run lint       # Vérifier le code avec ESLint
-npm run build      # Générer la version de production dans dist/
+cd frontend
+npm run lint       # Vérifier le frontend avec ESLint
+npm run build      # Générer la version de production dans frontend/dist/
 npm run preview    # Prévisualiser le build de production
 ```
 
 ## Organisation du code
 
 ```text
-src/
-  App.jsx              Chargement des données depuis l’API et navigation
-  api.js               Client HTTP pour l’API backend
-  main.jsx             Point d’entrée React
-  components/          Barre de navigation, menu et sélecteur client
-  pages/               Clients, réservations et éditeurs de documents
-  style/               Feuilles de style propres aux pages
-  i18n/                Traductions de l’interface (français, anglais, arabe)
-  assets/              Images et logo
+frontend/
+  src/
+    App.jsx            Chargement des données depuis l’API et navigation
+    api.js             Client HTTP pour l’API backend
+    main.jsx           Point d’entrée React
+    components/        Barre de navigation, menu et sélecteur client
+    pages/             Clients, réservations et éditeurs de documents
+    style/             Feuilles de style propres aux pages
+    i18n/              Traductions de l’interface (français, anglais, arabe)
+    assets/            Images et logo
+  public/
+  package.json
+backend/
+  server.js
+  routes/
+  models/
+render.yaml            Configuration Blueprint Render
 ```
 
 Les éditeurs de documents affichent un aperçu imprimable ; l’impression ou l’export PDF utilise la boîte de dialogue du navigateur.
