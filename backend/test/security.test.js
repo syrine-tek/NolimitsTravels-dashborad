@@ -78,11 +78,14 @@ test("new Schengen passwords require a configured encryption key", () => {
   assert.throws(() => encryptSecret("new-secret"), { status: 503 });
 });
 
-test("MongoDB refuses SRV URIs when the vulnerable driver branch is installed", async () => {
+test("MongoDB rejects unsupported URI schemes before connecting", async () => {
   const originalUri = process.env.MONGO_URI;
-  process.env.MONGO_URI = "mongodb+srv://redacted.example/database";
+  process.env.MONGO_URI = "https://invalid.invalid/database";
   try {
-    await assert.rejects(connectDB(), { status: 503 });
+    await assert.rejects(connectDB(), {
+      status: 503,
+      message: "MONGO_URI must use mongodb:// or mongodb+srv://",
+    });
   } finally {
     if (originalUri === undefined) delete process.env.MONGO_URI;
     else process.env.MONGO_URI = originalUri;
@@ -100,7 +103,7 @@ test("Schengen passwords are encrypted at rest", () => {
 
 test("health route is matched before the 404 handler", async () => {
   const originalMongoUri = process.env.MONGO_URI;
-  process.env.MONGO_URI = "mongodb+srv://invalid.invalid/no-limits";
+  process.env.MONGO_URI = "https://invalid.invalid/no-limits";
   const server = createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
