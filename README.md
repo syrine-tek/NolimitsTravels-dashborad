@@ -40,6 +40,26 @@ Vite affiche l’adresse locale à ouvrir dans un navigateur. En développement,
 
 L’API expose `/api/health`, la recherche de lieux `/api/locations?search=...`, les routes CRUD `/api/clients`, `/api/reservations`, `/api/cashbook` et `/api/documents`, ainsi que `/api/settings` pour le profil de l’agence.
 
+## Déploiement Vercel et Render
+
+### Vercel (frontend)
+
+- Répertoire du projet : racine du dépôt.
+- Build command : `npm run build`.
+- Output directory : `dist`.
+- Définir `VITE_API_URL` dans les variables d’environnement Production (et Preview si nécessaire) :
+  `https://nolimitstravels-dashboard.onrender.com/api`
+- Redéployer après toute modification de cette variable : Vite l’intègre au build. Ne pas ajouter de slash final.
+
+### Render (backend)
+
+- Créer un Web Service avec **Root Directory** `backend`.
+- Build command : `npm install`.
+- Start command : `npm start`.
+- Définir `MONGO_URI` (URI MongoDB Atlas, à garder secrète), `CLIENT_URL` avec la valeur exacte `https://nolimits-travels-dashborad.vercel.app`, et `NODE_ENV=production`. Render fournit lui-même `PORT`.
+
+Après déploiement, vérifier `https://nolimitstravels-dashboard.onrender.com/api/health`. Une réponse JSON avec le statut de la base est attendue. Si cette URL renvoie 404, vérifier le service Render sélectionné, sa branche, son répertoire racine (`backend`) et le dernier déploiement : la route existe dans le backend de ce dépôt.
+
 ## Commandes utiles
 
 ```bash
