@@ -75,7 +75,7 @@ const text = {
     oldVisaNumber: "Numéro de l'ancien visa",
     oldVisaDate: "Date de l'ancien visa",
     password: "Mot de passe",
-    passwordNotice: "Le mot de passe reste stocké sans chiffrement applicatif dans la base. Laissez vide pour le conserver ou saisissez-en un nouveau. N'y saisissez pas de mot de passe sensible.",
+    passwordNotice: "Les nouvelles valeurs sont chiffrées avant stockage. Laissez vide pour conserver la valeur précédente.",
     save: "Enregistrer",
     cancel: "Annuler",
     edit: "Modifier",
@@ -121,7 +121,7 @@ const text = {
     oldVisaNumber: "Previous visa number",
     oldVisaDate: "Previous visa date",
     password: "Password",
-    passwordNotice: "The password remains unencrypted in the database. Leave blank to keep it or enter a replacement. Do not enter a sensitive password.",
+    passwordNotice: "New values are encrypted before storage. Leave blank to keep the previous value.",
     save: "Save",
     cancel: "Cancel",
     edit: "Edit",
@@ -167,7 +167,7 @@ const text = {
     oldVisaNumber: "رقم التأشيرة السابقة",
     oldVisaDate: "تاريخ التأشيرة السابقة",
     password: "كلمة المرور",
-    passwordNotice: "تبقى كلمة المرور مخزنة دون تشفير. اترك الحقل فارغاً للاحتفاظ بها أو أدخل كلمة جديدة. لا تُدخل كلمة مرور حساسة.",
+    passwordNotice: "يتم تشفير القيم الجديدة قبل تخزينها. اترك الحقل فارغاً للاحتفاظ بالقيمة السابقة.",
     save: "حفظ",
     cancel: "إلغاء",
     edit: "تعديل",
@@ -318,7 +318,7 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
               </label>
               <label>{t.oldVisaNumber}<input value={form.schengenOldVisaNumber} onChange={(event) => update("schengenOldVisaNumber", event.target.value)} /></label>
               <label>{t.oldVisaDate}<input type="date" value={form.schengenOldVisaDate} onChange={(event) => update("schengenOldVisaDate", event.target.value)} /></label>
-              <label className="client-wide-field">{t.password}<input type="password" autoComplete="new-password" value={form.schengenPassword} onChange={(event) => update("schengenPassword", event.target.value)} /></label>
+              <label className="client-wide-field">{t.password}<input type="password" autoComplete="new-password" maxLength="1024" value={form.schengenPassword} onChange={(event) => update("schengenPassword", event.target.value)} /></label>
               <p className="client-password-note client-wide-field">{t.passwordNotice}</p>
             </>
           )}

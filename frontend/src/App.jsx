@@ -13,6 +13,7 @@ import Settings from "./pages/Settings";
 import { api } from "./api";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
+import AdminLogin from "./pages/AdminLogin";
 import fr from "./i18n/fr.json";
 import en from "./i18n/en.json";
 import ar from "./i18n/ar.json";
@@ -102,10 +103,31 @@ function App() {
   const [cashbookEntries, setCashbookEntries] = useState([]);
   const [documents, setDocuments] = useState([]);
   const [selectedDocument, setSelectedDocument] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(api.hasSession);
+  const [loading, setLoading] = useState(api.hasSession);
   const [apiError, setApiError] = useState("");
+  const [loginError, setLoginError] = useState("");
 
   useEffect(() => {
+    const handleAuthExpired = () => {
+      setAuthenticated(false);
+      setLoading(false);
+      setClients([]);
+      setReservations([]);
+      setCashbookEntries([]);
+      setDocuments([]);
+      setAgencySettings(emptyAgencySettings);
+      setSelectedDocument(null);
+      setApiError("");
+    };
+
+    window.addEventListener("no-limits-auth-expired", handleAuthExpired);
+    return () => window.removeEventListener("no-limits-auth-expired", handleAuthExpired);
+  }, []);
+
+  useEffect(() => {
+    if (!authenticated) return undefined;
+
     let active = true;
 
     const loadData = async () => {
@@ -190,7 +212,8 @@ function App() {
         setAgencySettings({ ...emptyAgencySettings, ...(savedSettings || {}) });
         setApiError("");
       } catch (error) {
-        if (active) setApiError(error.message);
+        if (active && error.status === 401) setAuthenticated(false);
+        else if (active) setApiError(error.message);
       } finally {
         if (active) setLoading(false);
       }
@@ -200,10 +223,10 @@ function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authenticated]);
 
   useEffect(() => {
-    if (loading || (activePage !== "history" && activePage !== "documents")) return undefined;
+    if (!authenticated || loading || (activePage !== "history" && activePage !== "documents")) return undefined;
     let active = true;
     api.get("/documents")
       .then((savedDocuments) => {
@@ -215,10 +238,62 @@ function App() {
     return () => {
       active = false;
     };
-  }, [activePage, loading]);
+  }, [activePage, authenticated, loading]);
 
   const t = translations[language];
   const isArabic = language === "ar";
+  const handleLanguageChange = (nextLanguage) => {
+    setLanguage(nextLanguage);
+    try {
+      window.localStorage.setItem("no-limits-language", nextLanguage);
+    } catch {
+      // The language still changes for this session if storage is unavailable.
+    }
+  };
+  const logoutLabel = {
+    fr: "Se déconnecter",
+    en: "Sign out",
+    ar: "تسجيل الخروج",
+  }[language];
+
+  const handleLogin = async (email, password) => {
+    setLoginError("");
+    try {
+      await api.login(email, password);
+      setAuthenticated(true);
+      setLoading(true);
+      return true;
+    } catch (error) {
+      setLoginError(error.message);
+      return false;
+    }
+  };
+
+  const handleLogout = () => {
+    api.logout();
+    setAuthenticated(false);
+    setLoading(false);
+    setClients([]);
+    setReservations([]);
+    setCashbookEntries([]);
+    setDocuments([]);
+    setAgencySettings(emptyAgencySettings);
+    setSelectedDocument(null);
+    setLoginError("");
+    setApiError("");
+    setActivePage("dashboard");
+  };
+
+  if (!authenticated) {
+    return (
+      <AdminLogin
+        language={language}
+        onLanguageChange={handleLanguageChange}
+        onSubmit={handleLogin}
+        error={loginError}
+      />
+    );
+  }
 
   const navigateToPage = (page) => {
     setSelectedDocument(null);
@@ -233,15 +308,6 @@ function App() {
       setApiError("");
     } catch (error) {
       setApiError(error.message);
-    }
-  };
-
-  const handleLanguageChange = (nextLanguage) => {
-    setLanguage(nextLanguage);
-    try {
-      window.localStorage.setItem("no-limits-language", nextLanguage);
-    } catch {
-      // The language still changes for this session if storage is unavailable.
     }
   };
 
@@ -421,12 +487,17 @@ function App() {
               <h1>{selectedTitle}</h1>
               <p>{t.subtitle}</p>
             </div>
-            <span className="today-date">
-              {new Date().toLocaleDateString(
-                language === "ar" ? "ar-TN" : language === "en" ? "en-GB" : "fr-FR",
-                { day: "numeric", month: "long", year: "numeric" }
-              )}
-            </span>
+            <div className="page-heading-actions">
+              <span className="today-date">
+                {new Date().toLocaleDateString(
+                  language === "ar" ? "ar-TN" : language === "en" ? "en-GB" : "fr-FR",
+                  { day: "numeric", month: "long", year: "numeric" }
+                )}
+              </span>
+              <button type="button" className="logout-button" onClick={handleLogout}>
+                {logoutLabel}
+              </button>
+            </div>
           </div>
 
           {loading ? (

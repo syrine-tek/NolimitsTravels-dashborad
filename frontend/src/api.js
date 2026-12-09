@@ -5,7 +5,13 @@ const API_BASE_URL = configuredApiUrl
     ? "/api"
     : "";
 
-async function request(path, options = {}) {
+let accessToken = "";
+
+const setAccessToken = (token) => {
+  accessToken = token || "";
+};
+
+async function request(path, options = {}, requiresAuthentication = true) {
   if (!API_BASE_URL) {
     throw new Error("VITE_API_URL doit être configurée pour la production.");
   }
@@ -17,12 +23,15 @@ async function request(path, options = {}) {
       headers: {
         Accept: "application/json",
         ...(options.body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(requiresAuthentication && accessToken
+          ? { Authorization: `Bearer ${accessToken}` }
+          : {}),
         ...options.headers,
       },
     });
   } catch {
     throw new Error(
-      `Impossible de joindre l'API (${API_BASE_URL}). Vérifiez l'URL Render, le service backend et sa configuration CORS.`
+      `Impossible de joindre l'API (${API_BASE_URL}). Vérifiez l'URL du backend, son état et sa configuration CORS.`
     );
   }
 
@@ -38,7 +47,13 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(result?.message || `Erreur HTTP ${response.status}.`);
+    const error = new Error(result?.message || `Erreur HTTP ${response.status}.`);
+    error.status = response.status;
+    if (response.status === 401 && requiresAuthentication && accessToken) {
+      setAccessToken("");
+      window.dispatchEvent(new Event("no-limits-auth-expired"));
+    }
+    throw error;
   }
   if (!result || typeof result !== "object" || !("data" in result)) {
     throw new Error("La réponse de l'API ne contient pas les données attendues.");
@@ -47,6 +62,20 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  hasSession: () => Boolean(accessToken),
+  login: async (email, password) => {
+    const result = await request(
+      "/auth/login",
+      { method: "POST", body: JSON.stringify({ email, password }) },
+      false
+    );
+    if (typeof result?.token !== "string" || !result.token) {
+      throw new Error("La réponse de connexion est invalide.");
+    }
+    setAccessToken(result.token);
+    return result;
+  },
+  logout: () => setAccessToken(""),
   get: (path) => request(path),
   post: (path, data) =>
     request(path, { method: "POST", body: JSON.stringify(data) }),

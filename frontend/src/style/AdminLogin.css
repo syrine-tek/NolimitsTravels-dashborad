@@ -1,0 +1,124 @@
+.admin-login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    linear-gradient(rgba(246, 245, 237, 0.9), rgba(246, 245, 237, 0.94)),
+    url("../assets/background.jpeg") center / cover no-repeat fixed;
+}
+
+.admin-login-card {
+  width: min(100%, 430px);
+  display: grid;
+  gap: 18px;
+  padding: 36px;
+  border: 1px solid #eae7dc;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgba(40, 52, 40, 0.12);
+}
+
+.admin-login-logo {
+  width: 130px;
+  height: 88px;
+  object-fit: contain;
+  justify-self: center;
+}
+
+.admin-login-card h1 {
+  color: #354438;
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+  text-align: center;
+}
+
+.admin-login-card > p {
+  color: #74796f;
+  font-size: 14px;
+  text-align: center;
+}
+
+.admin-login-card label {
+  display: grid;
+  gap: 7px;
+  color: #354438;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-login-card input,
+.admin-login-language select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dcded5;
+  border-radius: 7px;
+  color: #354438;
+  background: #fff;
+  font: inherit;
+}
+
+.admin-login-card input:focus,
+.admin-login-language select:focus {
+  outline: 2px solid #70816d;
+  outline-offset: 1px;
+}
+
+.admin-login-card button {
+  min-height: 45px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #344438;
+  font-weight: 700;
+}
+
+.admin-login-card button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-login-card .admin-login-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: #9c302a;
+  background: #fff0ee;
+  font-size: 13px;
+}
+
+.admin-login-language {
+  margin-top: 4px;
+}
+
+.logout-button {
+  padding: 10px 13px;
+  border: 1px solid #e9e6dc;
+  border-radius: 8px;
+  color: #53614f;
+  background: #fff;
+  font-size: 12px;
+}
+
+.logout-button:hover {
+  border-color: #b7c0b1;
+  background: #f9faf7;
+}
+
+.page-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 620px) {
+  .admin-login-card {
+    padding: 27px 22px;
+  }
+
+  .page-heading-actions {
+    align-items: flex-end;
+    flex-direction: column;
+  }
+}

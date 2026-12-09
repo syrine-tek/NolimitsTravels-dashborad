@@ -8,6 +8,7 @@ const Document = require("../models/Document");
 const DocumentCounter = require("../models/DocumentCounter");
 const AgencySettings = require("../models/AgencySettings");
 const { City, Country, State } = require("country-state-city");
+const { encryptSecret } = require("../utils/fieldEncryption");
 
 const router = express.Router();
 let locationIndex;
@@ -143,7 +144,10 @@ const serialize = (record) => {
 
 const normalizeInput = (Model, body) => {
   const data = { ...body };
-  if (Model === Client && !data.schengenPassword) delete data.schengenPassword;
+  if (Model === Client) {
+    if (!data.schengenPassword) delete data.schengenPassword;
+    else data.schengenPassword = encryptSecret(data.schengenPassword);
+  }
   return data;
 };
 
