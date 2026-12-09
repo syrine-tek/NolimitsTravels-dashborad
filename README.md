@@ -19,7 +19,7 @@ Application web de gestion destinée à une agence de voyages. Elle permet de g�
 
 Prérequis : Node.js, npm et une base MongoDB accessible.
 
-Configurez les variables `MONGO_URI`, `CLIENT_URL`, `PORT` et `NODE_ENV` dans `backend/.env`. Ne publiez pas ce fichier ni ses valeurs.
+Copiez `backend/.env.example` vers `backend/.env`, puis renseignez `MONGO_URI`. Ne publiez jamais le fichier `.env` ni ses valeurs.
 
 Dans un premier terminal :
 
@@ -40,25 +40,24 @@ Vite affiche l’adresse locale à ouvrir dans un navigateur. En développement,
 
 L’API expose `/api/health`, la recherche de lieux `/api/locations?search=...`, les routes CRUD `/api/clients`, `/api/reservations`, `/api/cashbook` et `/api/documents`, ainsi que `/api/settings` pour le profil de l’agence.
 
-## Déploiement Vercel et Render
+## Redéploiement Vercel et Render
 
-### Vercel (frontend)
+Déployez d’abord l’API sur Render et attendez que son contrôle de santé réponde correctement. Utilisez ensuite l’URL réellement affichée par Render pour configurer le frontend Vercel. Les URL peuvent différer des anciens déploiements supprimés.
 
-- Répertoire du projet : racine du dépôt.
-- Build command : `npm run build`.
-- Output directory : `dist`.
-- Définir `VITE_API_URL` dans les variables d’environnement Production (et Preview si nécessaire) :
-  `https://nolimitstravels-dashboard.onrender.com/api`
-- Redéployer après toute modification de cette variable : Vite l’intègre au build. Ne pas ajouter de slash final.
+### 1. Render (backend)
 
-### Render (backend)
+- Dans Render, choisissez **New > Blueprint** et sélectionnez le dépôt. Le fichier `render.yaml` configure le service Web avec `backend` comme répertoire racine, `npm install` comme build, `npm start` comme démarrage et `/api/health` comme contrôle de santé.
+- Lorsque Render le demande, renseignez `MONGO_URI` avec l’URI MongoDB Atlas et `CLIENT_URL` avec l’origine exacte de votre site Vercel (par exemple `https://votre-projet.vercel.app`, sans chemin ni slash final).
+- Attendez que le service soit **Live**. Dans **Settings**, copiez son URL publique, puis vérifiez `https://<URL-RENDER>/api/health`. Il faut obtenir une réponse JSON avec HTTP 200 et `"database":"Connected"`.
+- Si vous créez plutôt le service manuellement, utilisez le répertoire racine `backend`, la commande de build `npm install` et la commande de démarrage `npm start`. Ajoutez `NODE_ENV=production`, `CLIENT_URL` et `MONGO_URI`; Render fournit `PORT`.
 
-- Créer un Web Service avec **Root Directory** `backend`.
-- Build command : `npm install`.
-- Start command : `npm start`.
-- Définir `MONGO_URI` (URI MongoDB Atlas, à garder secrète), `CLIENT_URL` avec la valeur exacte `https://nolimits-travels-dashborad.vercel.app`, et `NODE_ENV=production`. Render fournit lui-même `PORT`.
+### 2. Vercel (frontend)
 
-Après déploiement, vérifier `https://nolimitstravels-dashboard.onrender.com/api/health`. Une réponse JSON avec le statut de la base est attendue. Si cette URL renvoie 404, vérifier le service Render sélectionné, sa branche, son répertoire racine (`backend`) et le dernier déploiement : la route existe dans le backend de ce dépôt.
+- Importez le même dépôt dans Vercel avec le répertoire racine du projet à la racine du dépôt. Utilisez `npm run build` pour la commande de build et `dist` comme répertoire de sortie.
+- Ajoutez `VITE_API_URL` aux variables d’environnement **Production** (et **Preview** si vous déployez des previews). Sa valeur doit être l’URL Render copiée à l’étape précédente, suivie de `/api`, par exemple `https://votre-api.onrender.com/api`.
+- Redéployez Vercel après avoir enregistré la variable : Vite l’intègre au build. Ne mettez ni `MONGO_URI` ni un mot de passe dans Vercel ou dans le frontend.
+
+Après chaque déploiement, testez d’abord `https://<URL-RENDER>/api/health`, puis ouvrez le site Vercel. Une réponse Render `404` avec `x-render-routing: no-server` signifie que l’URL ne pointe pas sur le service Web actif; vérifiez son URL dans Render, son état **Live** et son déploiement. Une réponse `Route not found` depuis Express indique plutôt que le service répond mais que le chemin demandé n’est pas déclaré.
 
 ## Commandes utiles
 
