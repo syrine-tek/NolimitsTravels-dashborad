@@ -98,6 +98,29 @@ test("Schengen passwords are encrypted at rest", () => {
   assert.equal(encrypted.includes("new-secret"), false);
 });
 
+test("health route is matched before the 404 handler", async () => {
+  const originalMongoUri = process.env.MONGO_URI;
+  process.env.MONGO_URI = "mongodb+srv://invalid.invalid/no-limits";
+  const server = createServer(app);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/api/health`);
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), {
+      success: false,
+      message: "Service temporarily unavailable",
+    });
+  } finally {
+    if (originalMongoUri === undefined) delete process.env.MONGO_URI;
+    else process.env.MONGO_URI = originalMongoUri;
+    await new Promise((resolve, reject) =>
+      server.close((error) => error ? reject(error) : resolve())
+    );
+  }
+});
+
 test("sensitive API routes reject unauthenticated requests", async () => {
   const server = createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
