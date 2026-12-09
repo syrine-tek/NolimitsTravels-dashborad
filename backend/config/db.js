@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 
 const cacheKey = "__noLimitsMongoose";
+
 const cached = global[cacheKey] || (global[cacheKey] = {
   connection: null,
   promise: null,
@@ -9,8 +10,12 @@ const cached = global[cacheKey] || (global[cacheKey] = {
 
 const connectDB = async () => {
   const uri = process.env.MONGO_URI || "";
-  if (!uri.startsWith("mongodb://")) {
-    const error = new Error("MONGO_URI must use the standard mongodb:// scheme");
+
+  // Accepter mongodb:// et mongodb+srv://
+  if (!/^mongodb(\+srv)?:\/\//.test(uri)) {
+    const error = new Error(
+      "MONGO_URI must use mongodb:// or mongodb+srv://"
+    );
     error.status = 503;
     throw error;
   }
@@ -32,13 +37,18 @@ const connectDB = async () => {
     cached.promise = mongoose.connect(uri).then(
       (connection) => {
         cached.connection = connection;
+        console.log("MongoDB connected successfully");
+        cached.connection = connection;
         return connection;
       },
       (error) => {
         cached.connection = null;
         cached.promise = null;
+
         error.status = error.status || 503;
-        console.error("MongoDB connection failed");
+
+        console.error("MongoDB connection failed:", error.message);
+
         throw error;
       }
     );
