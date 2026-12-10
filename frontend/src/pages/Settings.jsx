@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "../style/Settings.css";
+import defaultLogo from "../assets/logo.png";
 
 function Settings({
   translations,
@@ -12,6 +13,8 @@ function Settings({
 }) {
   const [draft, setDraft] = useState(settings);
   const [saved, setSaved] = useState(false);
+  const [logoError, setLogoError] = useState("");
+  const logoInputRef = useRef(null);
   const t = translations;
 
   const updateField = (field, value) => {
@@ -26,8 +29,46 @@ function Settings({
 
   const handleReset = async () => {
     const reset = await onReset();
-    if (reset) setDraft(defaultSettings);
+    if (reset) {
+      setDraft(defaultSettings);
+      setLogoError("");
+      if (logoInputRef.current) logoInputRef.current.value = "";
+    }
     setSaved(false);
+  };
+
+  const handleLogoChange = (event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setLogoError(t.documentLogoTypeError);
+      return;
+    }
+    if (file.size > 500 * 1024) {
+      setLogoError(t.documentLogoSizeError);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        setLogoError(t.documentLogoReadError);
+        return;
+      }
+      updateField("documentLogo", reader.result);
+      setLogoError("");
+    };
+    reader.onerror = () => setLogoError(t.documentLogoReadError);
+    reader.readAsDataURL(file);
+  };
+
+  const removeLogo = () => {
+    updateField("documentLogo", "");
+    setLogoError("");
+    if (logoInputRef.current) logoInputRef.current.value = "";
   };
 
   return (
@@ -80,6 +121,33 @@ function Settings({
                 onChange={(event) => updateField("website", event.target.value)}
               />
             </label>
+            <div className="settings-field full-width">
+              <span>{t.documentLogo}</span>
+              <div className="settings-logo-preview">
+                <img
+                  src={draft.documentLogo || defaultLogo}
+                  alt={t.documentLogo}
+                />
+              </div>
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleLogoChange}
+                aria-label={t.documentLogo}
+              />
+              <small>{t.documentLogoHelp}</small>
+              {draft.documentLogo && (
+                <button
+                  className="settings-reset settings-logo-remove"
+                  type="button"
+                  onClick={removeLogo}
+                >
+                  {t.removeDocumentLogo}
+                </button>
+              )}
+              {logoError && <span className="settings-upload-error" role="alert">{logoError}</span>}
+            </div>
           </div>
 
           <div className="settings-language">

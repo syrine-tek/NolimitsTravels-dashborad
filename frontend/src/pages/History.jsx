@@ -14,10 +14,11 @@ const formatDate = (date) => {
   return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString();
 };
 
-function History({ documents, documentTypes, translations, onOpen }) {
+function History({ documents, documentTypes, translations, onOpen, onDelete }) {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [deletingId, setDeletingId] = useState("");
   const t = translations;
   const statuses = ["paid", "pending", "generated"];
 
@@ -43,6 +44,18 @@ function History({ documents, documentTypes, translations, onOpen }) {
     setSearch("");
     setTypeFilter("all");
     setStatusFilter("all");
+  };
+
+  const deleteDocument = async (document) => {
+    if (!window.confirm(`${t.deleteDocumentConfirm} ${document.number || document.id}?`)) {
+      return;
+    }
+    setDeletingId(document.id);
+    try {
+      await onDelete(document.id);
+    } finally {
+      setDeletingId("");
+    }
   };
 
   return (
@@ -120,14 +133,25 @@ function History({ documents, documentTypes, translations, onOpen }) {
                     </span>
                   </td>
                   <td>
-                    <button
-                      className="history-open"
-                      type="button"
-                      onClick={() => onOpen(document)}
-                      aria-label={`${t.openDocument} ${document.number || document.id}`}
-                    >
-                      {t.openDocument}
-                    </button>
+                    <div className="history-row-actions">
+                      <button
+                        className="history-open"
+                        type="button"
+                        onClick={() => onOpen(document)}
+                        aria-label={`${t.editDocument} ${document.number || document.id}`}
+                      >
+                        {t.editDocument}
+                      </button>
+                      <button
+                        className="history-delete"
+                        type="button"
+                        onClick={() => deleteDocument(document)}
+                        disabled={deletingId === document.id}
+                        aria-label={`${t.deleteDocument} ${document.number || document.id}`}
+                      >
+                        {t.deleteDocument}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

@@ -25,6 +25,7 @@ const emptyAgencySettings = {
   phone: "",
   email: "",
   website: "",
+  documentLogo: "",
 };
 
 const loadLanguage = () => {
@@ -431,6 +432,22 @@ function App() {
     }
   };
 
+  const deleteDocument = async (id) => {
+    try {
+      await api.delete(`/documents/${id}`);
+      setDocuments((current) => current.filter((item) => item.id !== id));
+      if (selectedDocument?.id === id) {
+        setSelectedDocument(null);
+        setActivePage("history");
+      }
+      setApiError("");
+      return true;
+    } catch (error) {
+      setApiError(error.message);
+      return false;
+    }
+  };
+
   const documentTypes = [
     { id: "invoice", icon: "▧", label: t.invoice },
     { id: "quote", icon: "▤", label: t.quote },
@@ -526,6 +543,7 @@ function App() {
             <Cashbook
               language={language}
               entries={cashbookEntries}
+              clients={clients}
               onSave={saveCashbookEntry}
               onDelete={deleteCashbookEntry}
             />
@@ -543,6 +561,7 @@ function App() {
               documentTypes={documentTypes}
               translations={t}
               onOpen={openSavedDocument}
+              onDelete={deleteDocument}
             />
           ) : activePage === "settings" ? (
             <Settings

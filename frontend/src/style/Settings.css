@@ -52,6 +52,44 @@
   font: inherit;
 }
 
+.settings-field input[type="file"] {
+  height: auto;
+  min-height: 42px;
+  padding: 8px;
+}
+
+.settings-logo-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  padding: 12px;
+  border: 1px solid #e6e7df;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.settings-logo-preview img {
+  display: block;
+  max-width: 260px;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+.settings-field small {
+  color: #858b80;
+  font-size: 11px;
+}
+
+.settings-logo-remove {
+  align-self: flex-start;
+}
+
+.settings-upload-error {
+  color: #9b4540;
+  font-size: 12px;
+}
+
 .settings-language {
   max-width: 360px;
   margin-top: 24px;

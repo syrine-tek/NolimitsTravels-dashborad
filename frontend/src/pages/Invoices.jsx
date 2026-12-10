@@ -6,6 +6,23 @@ import ClientSelector from "../components/ClientSelector";
 import { getClientFullName } from "../components/clientUtils";
 import { api } from "../api";
 
+const emptyInvoiceClient = {
+  name: "",
+  address: "",
+  phone: "",
+  email: "",
+  code: "",
+  taxId: "",
+};
+
+const createEmptyInvoiceItem = () => ({
+  reference: "",
+  description: "",
+  quantity: 1,
+  unit: "",
+  price: 0,
+});
+
 function Invoices({ language = "fr", agency, clients = [], document, onSave, onViewArchive, archiveLabel }) {
   const initialData = document?.payload || {};
   const [savedDocumentId, setSavedDocumentId] = useState(document?.id || "");
@@ -14,11 +31,9 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
   const [saveNotice, setSaveNotice] = useState("");
   const [invoiceDate, setInvoiceDate] = useState(document?.date || new Date().toISOString().split("T")[0]);
 
-  const [client, setClient] = useState(initialData.client || {
-    name: "",
-    address: "",
-    phone: "",
-    email: "",
+  const [client, setClient] = useState({
+    ...emptyInvoiceClient,
+    ...(initialData.client || {}),
   });
   const [selectedClientId, setSelectedClientId] = useState(document?.clientId || "");
 
@@ -29,6 +44,7 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
     setSelectedClientId(selectedClient?.id || "");
     if (selectedClient) {
       setClient({
+        ...emptyInvoiceClient,
         name: getClientFullName(selectedClient),
         address: selectedClient.address || "",
         phone: selectedClient.phone || "",
@@ -37,14 +53,21 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
     }
   };
 
-  const [items, setItems] = useState(initialData.items || [
-    { description: "", quantity: 1, price: 0 },
-  ]);
+  const [items, setItems] = useState(
+    (initialData.items || [createEmptyInvoiceItem()]).map((item) => ({
+      ...createEmptyInvoiceItem(),
+      ...item,
+    }))
+  );
 
   const [dueDate, setDueDate] = useState(initialData.dueDate || "");
   const [currency, setCurrency] = useState(initialData.currency || "DT");
   const [discount, setDiscount] = useState(initialData.discount || 0);
   const [taxRate, setTaxRate] = useState(initialData.taxRate || 0);
+  const [issuerTaxId, setIssuerTaxId] = useState(initialData.issuerTaxId || "");
+  const [issuerIban, setIssuerIban] = useState(initialData.issuerIban || "");
+  const [fiscalStamp, setFiscalStamp] = useState(initialData.fiscalStamp || 0);
+  const [amountInWords, setAmountInWords] = useState(initialData.amountInWords || "");
   const [paymentMethod, setPaymentMethod] = useState(initialData.paymentMethod || "");
   const [mentions, setMentions] = useState(initialData.mentions || "");
 
@@ -86,14 +109,24 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
       email: "EMAIL",
       customer: "CLIENT",
       name: "NOM",
+      issuerDetails: "Informations de l’émetteur",
+      issuerTaxId: "Matricule fiscal de l’agence",
+      issuerIban: "IBAN",
+      clientCode: "Code client",
+      clientTaxId: "Matricule fiscal du client",
+      reference: "Réf.",
       description: "DESCRIPTION",
       quantity: "QTÉ",
+      unit: "UNITÉ",
       price: "P.U.",
       total: "TOTAL",
+      items: "Prestations",
       subtotal: "Sous-total",
       discount: "Remise",
       tax: "TVA",
       taxRate: "TVA (%)",
+      fiscalStamp: "Timbre fiscal",
+      amountInWords: "Montant en lettres",
       payable: "Total à payer",
       paymentMethod: "Mode de règlement",
       paymentPlaceholder: "Ex. Virement bancaire",
@@ -126,14 +159,24 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
       email: "EMAIL",
       customer: "CUSTOMER",
       name: "NAME",
+      issuerDetails: "Issuer details",
+      issuerTaxId: "Agency tax ID",
+      issuerIban: "IBAN",
+      clientCode: "Customer code",
+      clientTaxId: "Customer tax ID",
+      reference: "Ref.",
       description: "DESCRIPTION",
       quantity: "QTY",
+      unit: "UNIT",
       price: "UNIT PRICE",
       total: "TOTAL",
+      items: "Services",
       subtotal: "Subtotal",
       discount: "Discount",
       tax: "VAT",
       taxRate: "VAT (%)",
+      fiscalStamp: "Fiscal stamp",
+      amountInWords: "Amount in words",
       payable: "Total to pay",
       paymentMethod: "Payment method",
       paymentPlaceholder: "e.g. Bank transfer",
@@ -166,14 +209,24 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
       email: "البريد الإلكتروني",
       customer: "الحريف",
       name: "الاسم",
+      issuerDetails: "بيانات الجهة المصدرة",
+      issuerTaxId: "المعرف الجبائي للوكالة",
+      issuerIban: "رقم الحساب الدولي IBAN",
+      clientCode: "رمز الحريف",
+      clientTaxId: "المعرف الجبائي للحريف",
+      reference: "المرجع",
       description: "الوصف",
       quantity: "الكمية",
+      unit: "الوحدة",
       price: "السعر",
       total: "المجموع",
+      items: "الخدمات",
       subtotal: "المجموع الفرعي",
       discount: "التخفيض",
       tax: "الأداء على القيمة المضافة",
       taxRate: "نسبة الأداء (%)",
+      fiscalStamp: "الطابع الجبائي",
+      amountInWords: "المبلغ بالحروف",
       payable: "المبلغ الجملي",
       paymentMethod: "طريقة الدفع",
       paymentPlaceholder: "مثال: تحويل بنكي",
@@ -212,7 +265,7 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
   const addItem = () => {
     setItems((previous) => [
       ...previous,
-      { description: "", quantity: 1, price: 0 },
+      createEmptyInvoiceItem(),
     ]);
   };
 
@@ -243,6 +296,10 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
         items,
         discount,
         taxRate,
+        issuerTaxId,
+        issuerIban,
+        fiscalStamp,
+        amountInWords,
         paymentMethod,
         mentions,
       },
@@ -252,13 +309,17 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
         setInvoiceNumber(saved.nextNumber || "");
         setSavedDocumentId("");
         setInvoiceDate(new Date().toISOString().split("T")[0]);
-        setClient({ name: "", address: "", phone: "", email: "" });
+        setClient({ ...emptyInvoiceClient });
         setSelectedClientId("");
-        setItems([{ description: "", quantity: 1, price: 0 }]);
+        setItems([createEmptyInvoiceItem()]);
         setDueDate("");
         setCurrency("DT");
         setDiscount(0);
         setTaxRate(0);
+        setIssuerTaxId("");
+        setIssuerIban("");
+        setFiscalStamp(0);
+        setAmountInWords("");
         setPaymentMethod("");
         setMentions("");
         setSaveNotice(`${t.saved} ${saved.number}. ${t.nextNumber}: ${saved.nextNumber}`);
@@ -330,6 +391,26 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
           </label>
         </div>
 
+        <h3>{t.issuerDetails}</h3>
+
+        <div className="editor-grid invoice-issuer-grid">
+          <label>
+            {t.issuerTaxId}
+            <input
+              value={issuerTaxId}
+              onChange={(event) => setIssuerTaxId(event.target.value)}
+            />
+          </label>
+
+          <label>
+            {t.issuerIban}
+            <input
+              value={issuerIban}
+              onChange={(event) => setIssuerIban(event.target.value)}
+            />
+          </label>
+        </div>
+
         <h3>{t.customer}</h3>
 
         <div className="editor-grid invoice-client-grid">
@@ -364,6 +445,28 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
           </label>
 
           <label>
+            {t.clientCode}
+            <input
+              value={client.code}
+              onChange={(event) => {
+                setSelectedClientId("");
+                setClient({ ...client, code: event.target.value });
+              }}
+            />
+          </label>
+
+          <label>
+            {t.clientTaxId}
+            <input
+              value={client.taxId}
+              onChange={(event) => {
+                setSelectedClientId("");
+                setClient({ ...client, taxId: event.target.value });
+              }}
+            />
+          </label>
+
+          <label>
             {t.phone}
             <input
               type="tel"
@@ -390,41 +493,66 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
           </label>
         </div>
 
-        <h3>Prestations</h3>
+        <h3>{t.items}</h3>
 
         {items.map((item, index) => (
           <div className="service-editor" key={index}>
-            <input
-              placeholder="Description de la prestation"
-              value={item.description}
-              onChange={(e) =>
-                updateItem(index, "description", e.target.value)
-              }
-            />
+            <label>
+              {t.reference}
+              <input
+                value={item.reference}
+                onChange={(event) =>
+                  updateItem(index, "reference", event.target.value)
+                }
+              />
+            </label>
 
-            <input
-              type="number"
-              min="1"
-              placeholder="Qté"
-              value={item.quantity}
-              onChange={(e) =>
-                updateItem(index, "quantity", Math.max(1, Number(e.target.value)))
-              }
-            />
+            <label className="service-description">
+              {t.description}
+              <input
+                value={item.description}
+                onChange={(event) =>
+                  updateItem(index, "description", event.target.value)
+                }
+              />
+            </label>
 
-            <input
-              type="number"
-              min="0"
-              step="0.001"
-              placeholder="Prix DT"
-              value={item.price}
-              onChange={(e) =>
-                updateItem(index, "price", Math.max(0, Number(e.target.value)))
-              }
-            />
+            <label>
+              {t.quantity}
+              <input
+                type="number"
+                min="1"
+                value={item.quantity}
+                onChange={(event) =>
+                  updateItem(index, "quantity", Math.max(1, Number(event.target.value)))
+                }
+              />
+            </label>
+
+            <label>
+              {t.unit}
+              <input
+                value={item.unit}
+                onChange={(event) => updateItem(index, "unit", event.target.value)}
+              />
+            </label>
+
+            <label>
+              {t.price}
+              <input
+                type="number"
+                min="0"
+                step="0.001"
+                value={item.price}
+                onChange={(event) =>
+                  updateItem(index, "price", Math.max(0, Number(event.target.value)))
+                }
+              />
+            </label>
 
             <button
               className="remove-service"
+              type="button"
               onClick={() => removeItem(index)}
               aria-label="Supprimer la prestation"
             >
@@ -464,6 +592,27 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
             />
           </label>
 
+          <label>
+            {t.fiscalStamp} ({currency})
+            <input
+              type="number"
+              min="0"
+              step="0.001"
+              value={fiscalStamp}
+              onChange={(event) =>
+                setFiscalStamp(Math.max(0, Number(event.target.value)))
+              }
+            />
+          </label>
+
+          <label className="full-width">
+            {t.amountInWords}
+            <input
+              value={amountInWords}
+              onChange={(event) => setAmountInWords(event.target.value)}
+            />
+          </label>
+
           <label className="full-width">
             {t.paymentMethod}
             <input
@@ -489,7 +638,7 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
 
         <header className="invoice-header">
           <div className="invoice-logo">
-            <img src={logo} alt="No Limits Travels By Eya" />
+            <img src={agency.documentLogo || logo} alt="No Limits Travels By Eya" />
           </div>
 
           <div className="invoice-title">

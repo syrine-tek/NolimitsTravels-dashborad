@@ -392,7 +392,7 @@ function HotelVoucher({ language = "fr", agency, clients = [], document, onSave,
 			<div className="voucher-preview">
 				<article className="voucher-paper">
 					<header className="voucher-header">
-						<img className="voucher-logo" src={logo} alt="No Limits Travels" />
+						<img className="voucher-logo" src={agency.documentLogo || logo} alt="No Limits Travels" />
 						<div className="voucher-heading">
 							<h1>{t.title}</h1>
 							<span>{t.subtitle}</span>

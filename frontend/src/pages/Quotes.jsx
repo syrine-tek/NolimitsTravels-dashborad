@@ -6,6 +6,23 @@ import ClientSelector from "../components/ClientSelector";
 import { getClientFullName } from "../components/clientUtils";
 import { api } from "../api";
 
+const emptyQuoteClient = {
+	name: "",
+	address: "",
+	phone: "",
+	email: "",
+	code: "",
+	taxId: "",
+};
+
+const createEmptyQuoteItem = () => ({
+	reference: "",
+	description: "",
+	quantity: 1,
+	unit: "",
+	price: 0,
+});
+
 function Quotes({ language = "fr", agency, clients = [], document, onSave, onViewArchive, archiveLabel }) {
 	const initialData = document?.payload || {};
 	const [savedDocumentId, setSavedDocumentId] = useState(document?.id || "");
@@ -15,13 +32,13 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 	const [quoteDate, setQuoteDate] = useState(document?.date || new Date().toISOString().split("T")[0]);
 	const [validUntil, setValidUntil] = useState(initialData.validUntil || "");
 	const [currency, setCurrency] = useState(initialData.currency || "DT");
-	const [client, setClient] = useState(initialData.client || {
-		name: "",
-		address: "",
-		phone: "",
-		email: "",
+	const [client, setClient] = useState({
+		...emptyQuoteClient,
+		...(initialData.client || {}),
 	});
 	const [selectedClientId, setSelectedClientId] = useState(document?.clientId || "");
+	const [issuerTaxId, setIssuerTaxId] = useState(initialData.issuerTaxId || "");
+	const [issuerIban, setIssuerIban] = useState(initialData.issuerIban || "");
 
 	const selectClient = (event) => {
 		const selectedClient = clients.find(
@@ -30,6 +47,7 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 		setSelectedClientId(selectedClient?.id || "");
 		if (selectedClient) {
 			setClient({
+				...emptyQuoteClient,
 				name: getClientFullName(selectedClient),
 				address: selectedClient.address || "",
 				phone: selectedClient.phone || "",
@@ -37,9 +55,12 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 			});
 		}
 	};
-	const [items, setItems] = useState(initialData.items || [
-		{ description: "", quantity: 1, price: 0 },
-	]);
+	const [items, setItems] = useState(
+		(initialData.items || [createEmptyQuoteItem()]).map((item) => ({
+			...createEmptyQuoteItem(),
+			...item,
+		}))
+	);
 	const [discount, setDiscount] = useState(initialData.discount || 0);
 	const [taxRate, setTaxRate] = useState(initialData.taxRate || 0);
 	const [conditions, setConditions] = useState(initialData.conditions ||
@@ -79,8 +100,15 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 			address: "ADRESSE",
 			phone: "TÉLÉPHONE",
 			email: "EMAIL",
+			issuerDetails: "Informations de l’émetteur",
+			issuerTaxId: "Matricule fiscal de l’agence",
+			issuerIban: "IBAN",
+			clientCode: "Code client",
+			clientTaxId: "Matricule fiscal du client",
+			reference: "Réf.",
 			description: "DESCRIPTION",
 			quantity: "QTÉ",
+			unit: "UNITÉ",
 			price: "P.U.",
 			total: "TOTAL",
 			proposedServices: "Prestations proposées",
@@ -116,8 +144,15 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 			address: "ADDRESS",
 			phone: "PHONE",
 			email: "EMAIL",
+			issuerDetails: "Issuer details",
+			issuerTaxId: "Agency tax ID",
+			issuerIban: "IBAN",
+			clientCode: "Customer code",
+			clientTaxId: "Customer tax ID",
+			reference: "Ref.",
 			description: "DESCRIPTION",
 			quantity: "QTY",
+			unit: "UNIT",
 			price: "UNIT PRICE",
 			total: "TOTAL",
 			proposedServices: "Proposed services",
@@ -153,8 +188,15 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 			address: "العنوان",
 			phone: "الهاتف",
 			email: "البريد الإلكتروني",
+			issuerDetails: "بيانات الجهة المصدرة",
+			issuerTaxId: "المعرف الجبائي للوكالة",
+			issuerIban: "رقم الحساب الدولي IBAN",
+			clientCode: "رمز الحريف",
+			clientTaxId: "المعرف الجبائي للحريف",
+			reference: "المرجع",
 			description: "الوصف",
 			quantity: "الكمية",
+			unit: "الوحدة",
 			price: "سعر الوحدة",
 			total: "المجموع",
 			proposedServices: "الخدمات المقترحة",
@@ -199,7 +241,7 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 	const addItem = () => {
 		setItems((previous) => [
 			...previous,
-			{ description: "", quantity: 1, price: 0 },
+			createEmptyQuoteItem(),
 		]);
 	};
 
@@ -223,7 +265,17 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 			date: quoteDate,
 			amount: Number(total.toFixed(3)),
 			status: document?.status || "pending",
-			payload: { validUntil, currency, client, items, discount, taxRate, conditions },
+			payload: {
+				validUntil,
+				currency,
+				client,
+				items,
+				discount,
+				taxRate,
+				issuerTaxId,
+				issuerIban,
+				conditions,
+			},
 		}, savedDocumentId);
 		if (saved) {
 			if (isNewQuote) {
@@ -232,11 +284,13 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 				setQuoteDate(new Date().toISOString().split("T")[0]);
 				setValidUntil("");
 				setCurrency("DT");
-				setClient({ name: "", address: "", phone: "", email: "" });
+				setClient({ ...emptyQuoteClient });
 				setSelectedClientId("");
-				setItems([{ description: "", quantity: 1, price: 0 }]);
+				setItems([createEmptyQuoteItem()]);
 				setDiscount(0);
 				setTaxRate(0);
+				setIssuerTaxId("");
+				setIssuerIban("");
 				setConditions("Offre soumise à disponibilité au moment de la confirmation.\nAucune réservation n'est garantie avant paiement.");
 				setSaveNotice(`${t.saved} ${saved.number}. ${t.nextNumber}: ${saved.nextNumber}`);
 			} else {
@@ -302,6 +356,24 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 					</label>
 				</div>
 
+				<h3>{t.issuerDetails}</h3>
+				<div className="editor-grid invoice-issuer-grid">
+					<label>
+						{t.issuerTaxId}
+						<input
+							value={issuerTaxId}
+							onChange={(event) => setIssuerTaxId(event.target.value)}
+						/>
+					</label>
+					<label>
+						{t.issuerIban}
+						<input
+							value={issuerIban}
+							onChange={(event) => setIssuerIban(event.target.value)}
+						/>
+					</label>
+				</div>
+
 				<h3>{t.customer}</h3>
 				<div className="editor-grid invoice-client-grid">
 					<ClientSelector
@@ -329,6 +401,26 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 							onChange={(event) => {
 								setSelectedClientId("");
 								setClient({ ...client, address: event.target.value });
+							}}
+						/>
+					</label>
+					<label>
+						{t.clientCode}
+						<input
+							value={client.code}
+							onChange={(event) => {
+								setSelectedClientId("");
+								setClient({ ...client, code: event.target.value });
+							}}
+						/>
+					</label>
+					<label>
+						{t.clientTaxId}
+						<input
+							value={client.taxId}
+							onChange={(event) => {
+								setSelectedClientId("");
+								setClient({ ...client, taxId: event.target.value });
 							}}
 						/>
 					</label>
@@ -361,32 +453,53 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 				<h3>{t.proposedServices}</h3>
 				{items.map((item, index) => (
 					<div className="service-editor" key={index}>
-						<input
-							placeholder={t.description}
-							value={item.description}
-							onChange={(event) => updateItem(index, "description", event.target.value)}
-						/>
-						<input
-							type="number"
-							min="1"
-							aria-label={t.quantity}
-							value={item.quantity}
-							onChange={(event) =>
-								updateItem(index, "quantity", Math.max(1, Number(event.target.value)))
-							}
-						/>
-						<input
-							type="number"
-							min="0"
-							step="0.001"
-							aria-label={t.price}
-							value={item.price}
-							onChange={(event) =>
-								updateItem(index, "price", Math.max(0, Number(event.target.value)))
-							}
-						/>
+						<label>
+							{t.reference}
+							<input
+								value={item.reference}
+								onChange={(event) => updateItem(index, "reference", event.target.value)}
+							/>
+						</label>
+						<label className="service-description">
+							{t.description}
+							<input
+								value={item.description}
+								onChange={(event) => updateItem(index, "description", event.target.value)}
+							/>
+						</label>
+						<label>
+							{t.quantity}
+							<input
+								type="number"
+								min="1"
+								value={item.quantity}
+								onChange={(event) =>
+									updateItem(index, "quantity", Math.max(1, Number(event.target.value)))
+								}
+							/>
+						</label>
+						<label>
+							{t.unit}
+							<input
+								value={item.unit}
+								onChange={(event) => updateItem(index, "unit", event.target.value)}
+							/>
+						</label>
+						<label>
+							{t.price}
+							<input
+								type="number"
+								min="0"
+								step="0.001"
+								value={item.price}
+								onChange={(event) =>
+									updateItem(index, "price", Math.max(0, Number(event.target.value)))
+								}
+							/>
+						</label>
 						<button
 							className="remove-service"
+							type="button"
 							onClick={() => removeItem(index)}
 							aria-label={language === "fr" ? "Supprimer la prestation" : "Remove service"}
 						>
@@ -437,7 +550,7 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 			<div className="invoice-paper quote-paper">
 				<header className="invoice-header">
 					<div className="invoice-logo">
-						<img src={logo} alt="No Limits Travels By Eya" />
+						<img src={agency.documentLogo || logo} alt="No Limits Travels By Eya" />
 					</div>
 					<div className="invoice-title">
 						<h1>{t.title}</h1>

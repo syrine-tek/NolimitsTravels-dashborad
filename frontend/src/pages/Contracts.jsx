@@ -593,7 +593,7 @@ function Contracts({ language = "fr", agency, clients = [], document, onSave, on
 			<div className="contract-preview">
 				<article className="contract-paper">
 					<header className="contract-header">
-						<img src={logo} alt="No Limits Travels By Eya" />
+						<img src={agency.documentLogo || logo} alt="No Limits Travels By Eya" />
 						<div className="contract-title-rule" />
 						<h1>{t.title}</h1>
 					</header>

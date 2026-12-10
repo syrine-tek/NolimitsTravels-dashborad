@@ -5,6 +5,7 @@ const cashbookEntrySchema = new mongoose.Schema(
     date: { type: String, required: true },
     type: { type: String, enum: ["income", "expense"], required: true },
     category: { type: String, required: true, trim: true },
+    agent: { type: String, default: "", trim: true },
     description: { type: String, default: "" },
     person: { type: String, default: "" },
     paymentMethod: { type: String, default: "" },

@@ -8,6 +8,12 @@ const agencySettingsSchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     email: { type: String, default: "" },
     website: { type: String, default: "" },
+    documentLogo: {
+      type: String,
+      default: "",
+      maxlength: 700000,
+      match: /^(|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2})$/,
+    },
   },
   { timestamps: true }
 );

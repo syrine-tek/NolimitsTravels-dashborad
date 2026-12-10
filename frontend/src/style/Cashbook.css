@@ -12,6 +12,7 @@
 }
 
 .cashbook-date,
+.cashbook-period,
 .cashbook-form-grid label {
   display: flex;
   min-width: 0;
@@ -23,6 +24,10 @@
 
 .cashbook-date {
   min-width: 190px;
+}
+
+.cashbook-period {
+  min-width: 150px;
 }
 
 .cashbook-storage-error {
@@ -38,6 +43,7 @@
 }
 
 .cashbook-date input,
+.cashbook-period select,
 .cashbook-form-grid input,
 .cashbook-form-grid select {
   width: 100%;
@@ -161,7 +167,7 @@
 }
 
 .cashbook-table {
-  min-width: 900px;
+  min-width: 980px;
 }
 
 .cashbook-table td {
@@ -200,6 +206,20 @@
   height: 110px;
   color: #858b80;
   text-align: center;
+}
+
+.cashbook-agent-summary {
+  margin-top: 24px;
+}
+
+.cashbook-agent-summary h3 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-size: 18px;
+}
+
+.cashbook-agent-table {
+  min-width: 760px;
 }
 
 .cashbook-rtl {
