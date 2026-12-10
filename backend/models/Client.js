@@ -17,6 +17,7 @@ const clientSchema = new mongoose.Schema(
     otherService: { type: String, default: "" },
     thailandStatus: { type: String, enum: ["approved", "pending", "refused"], default: "pending" },
     thailandEntryType: { type: String, enum: ["single", "multiple"], default: "single" },
+    schengenStatus: { type: String, enum: ["approved", "pending", "refused"], default: "pending" },
     schengenAppointmentDate: { type: String, default: "" },
     schengenCenter: { type: String, enum: ["", "sfax", "tunis"], default: "" },
     schengenOldVisaNumber: { type: String, default: "" },

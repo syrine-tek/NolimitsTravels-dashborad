@@ -115,6 +115,11 @@
   font-size: 11px;
 }
 
+.client-password-saved-note {
+  color: #547451;
+  font-size: 11px;
+}
+
 .client-form-actions,
 .client-actions {
   display: flex;

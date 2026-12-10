@@ -13,6 +13,7 @@ const emptyClient = () => ({
   otherService: "",
   thailandStatus: "pending",
   thailandEntryType: "single",
+  schengenStatus: "pending",
   schengenAppointmentDate: "",
   schengenCenter: "",
   schengenOldVisaNumber: "",
@@ -63,6 +64,7 @@ const text = {
     other: "Autre",
     otherPlaceholder: "Précisez la prestation",
     thailandStatus: "Statut du visa",
+    schengenStatus: "Statut du visa Schengen",
     approved: "Approuvé",
     pending: "En attente",
     refused: "Refusé",
@@ -75,6 +77,7 @@ const text = {
     oldVisaNumber: "Numéro de l'ancien visa",
     oldVisaDate: "Date de l'ancien visa",
     password: "Mot de passe",
+    passwordSaved: "Un mot de passe est déjà enregistré et chiffré. Il reste masqué. Laissez le champ vide pour le conserver.",
     optional: "facultatif",
     showPassword: "Afficher",
     hidePassword: "Masquer",
@@ -112,6 +115,7 @@ const text = {
     other: "Other",
     otherPlaceholder: "Specify the service",
     thailandStatus: "Visa status",
+    schengenStatus: "Schengen visa status",
     approved: "Approved",
     pending: "Pending",
     refused: "Refused",
@@ -124,6 +128,7 @@ const text = {
     oldVisaNumber: "Previous visa number",
     oldVisaDate: "Previous visa date",
     password: "Password",
+    passwordSaved: "A password is already saved and encrypted. It remains hidden. Leave the field blank to keep it.",
     optional: "optional",
     showPassword: "Show",
     hidePassword: "Hide",
@@ -161,6 +166,7 @@ const text = {
     other: "أخرى",
     otherPlaceholder: "حدد الخدمة",
     thailandStatus: "حالة التأشيرة",
+    schengenStatus: "حالة تأشيرة شنغن",
     approved: "مقبولة",
     pending: "قيد الانتظار",
     refused: "مرفوضة",
@@ -173,6 +179,7 @@ const text = {
     oldVisaNumber: "رقم التأشيرة السابقة",
     oldVisaDate: "تاريخ التأشيرة السابقة",
     password: "كلمة المرور",
+    passwordSaved: "كلمة المرور محفوظة ومشفرة وتبقى مخفية. اترك الحقل فارغاً للاحتفاظ بها.",
     optional: "اختياري",
     showPassword: "إظهار",
     hidePassword: "إخفاء",
@@ -323,6 +330,13 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
 
           {form.serviceType === "schengen-visa" && (
             <>
+              <label>{t.schengenStatus}
+                <select value={form.schengenStatus} onChange={(event) => update("schengenStatus", event.target.value)}>
+                  <option value="approved">{t.approved}</option>
+                  <option value="pending">{t.pending}</option>
+                  <option value="refused">{t.refused}</option>
+                </select>
+              </label>
               <label>{t.appointmentDate} ({t.optional})<input type="date" value={form.schengenAppointmentDate} onChange={(event) => update("schengenAppointmentDate", event.target.value)} /></label>
               <label>{t.center} ({t.optional})
                 <select value={form.schengenCenter} onChange={(event) => update("schengenCenter", event.target.value)}>
@@ -341,6 +355,9 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
                   </button>
                 </span>
               </label>
+              {editingId && form.hasSchengenPassword && (
+                <p className="client-password-saved-note client-wide-field">{t.passwordSaved}</p>
+              )}
               <p className="client-password-note client-wide-field">{t.passwordNotice}</p>
             </>
           )}
