@@ -57,6 +57,7 @@
 .client-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
   gap: 14px;
 }
 
@@ -86,6 +87,26 @@
 
 .client-wide-field {
   grid-column: 1 / -1;
+}
+
+.client-password-input {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+}
+
+.client-password-input input {
+  flex: 1;
+}
+
+.client-password-input button {
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid #dedfd6;
+  border-radius: 7px;
+  background: #fff;
+  color: #53634f;
+  font-size: 12px;
 }
 
 .client-password-note {

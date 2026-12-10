@@ -75,6 +75,9 @@ const text = {
     oldVisaNumber: "Numéro de l'ancien visa",
     oldVisaDate: "Date de l'ancien visa",
     password: "Mot de passe",
+    optional: "facultatif",
+    showPassword: "Afficher",
+    hidePassword: "Masquer",
     passwordNotice: "Les nouvelles valeurs sont chiffrées avant stockage. Laissez vide pour conserver la valeur précédente.",
     save: "Enregistrer",
     cancel: "Annuler",
@@ -121,6 +124,9 @@ const text = {
     oldVisaNumber: "Previous visa number",
     oldVisaDate: "Previous visa date",
     password: "Password",
+    optional: "optional",
+    showPassword: "Show",
+    hidePassword: "Hide",
     passwordNotice: "New values are encrypted before storage. Leave blank to keep the previous value.",
     save: "Save",
     cancel: "Cancel",
@@ -167,6 +173,9 @@ const text = {
     oldVisaNumber: "رقم التأشيرة السابقة",
     oldVisaDate: "تاريخ التأشيرة السابقة",
     password: "كلمة المرور",
+    optional: "اختياري",
+    showPassword: "إظهار",
+    hidePassword: "إخفاء",
     passwordNotice: "يتم تشفير القيم الجديدة قبل تخزينها. اترك الحقل فارغاً للاحتفاظ بالقيمة السابقة.",
     save: "حفظ",
     cancel: "إلغاء",
@@ -210,6 +219,7 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
   const [form, setForm] = useState(emptyClient);
   const [editingId, setEditingId] = useState("");
   const [search, setSearch] = useState("");
+  const [showSchengenPassword, setShowSchengenPassword] = useState(false);
 
   const filteredClients = clients.filter((client) =>
     [
@@ -230,6 +240,7 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
   const resetForm = () => {
     setForm(emptyClient());
     setEditingId("");
+    setShowSchengenPassword(false);
   };
 
   const handleSubmit = async (event) => {
@@ -239,6 +250,7 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
 
   const editClient = (client) => {
     const knownServiceType = serviceTypeOptions.includes(client.serviceType);
+    setShowSchengenPassword(false);
     setForm({
       ...emptyClient(),
       ...client,
@@ -275,7 +287,10 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
             </select>
           </label>
           <label>{t.service}
-            <select value={form.serviceType} onChange={(event) => update("serviceType", event.target.value)}>
+            <select value={form.serviceType} onChange={(event) => {
+              setShowSchengenPassword(false);
+              update("serviceType", event.target.value);
+            }}>
               <option value="thailand-visa">{t.thailand}</option>
               <option value="schengen-visa">{t.schengen}</option>
               <option value="hotel-reservation">{t.hotelReservation}</option>
@@ -308,17 +323,24 @@ function Clients({ language = "fr", clients = [], onSave, onDelete }) {
 
           {form.serviceType === "schengen-visa" && (
             <>
-              <label>{t.appointmentDate}<input type="date" value={form.schengenAppointmentDate} onChange={(event) => update("schengenAppointmentDate", event.target.value)} /></label>
-              <label>{t.center}
+              <label>{t.appointmentDate} ({t.optional})<input type="date" value={form.schengenAppointmentDate} onChange={(event) => update("schengenAppointmentDate", event.target.value)} /></label>
+              <label>{t.center} ({t.optional})
                 <select value={form.schengenCenter} onChange={(event) => update("schengenCenter", event.target.value)}>
                   <option value="">{t.selectCenter}</option>
                   <option value="sfax">Sfax</option>
                   <option value="tunis">Tunis</option>
                 </select>
               </label>
-              <label>{t.oldVisaNumber}<input value={form.schengenOldVisaNumber} onChange={(event) => update("schengenOldVisaNumber", event.target.value)} /></label>
-              <label>{t.oldVisaDate}<input type="date" value={form.schengenOldVisaDate} onChange={(event) => update("schengenOldVisaDate", event.target.value)} /></label>
-              <label className="client-wide-field">{t.password}<input type="password" autoComplete="new-password" maxLength="1024" value={form.schengenPassword} onChange={(event) => update("schengenPassword", event.target.value)} /></label>
+              <label>{t.oldVisaNumber} ({t.optional})<input value={form.schengenOldVisaNumber} onChange={(event) => update("schengenOldVisaNumber", event.target.value)} /></label>
+              <label>{t.oldVisaDate} ({t.optional})<input type="date" value={form.schengenOldVisaDate} onChange={(event) => update("schengenOldVisaDate", event.target.value)} /></label>
+              <label className="client-wide-field">{t.password} ({t.optional})
+                <span className="client-password-input">
+                  <input type={showSchengenPassword ? "text" : "password"} autoComplete="new-password" maxLength="1024" value={form.schengenPassword} onChange={(event) => update("schengenPassword", event.target.value)} />
+                  <button type="button" onClick={() => setShowSchengenPassword((visible) => !visible)} aria-pressed={showSchengenPassword}>
+                    {showSchengenPassword ? t.hidePassword : t.showPassword}
+                  </button>
+                </span>
+              </label>
               <p className="client-password-note client-wide-field">{t.passwordNotice}</p>
             </>
           )}
