@@ -1,9 +1,4 @@
-const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-const API_BASE_URL = configuredApiUrl
-  ? configuredApiUrl.replace(/\/+$/, "")
-  : import.meta.env.DEV
-    ? "/api"
-    : "";
+const API_BASE_URL = "/api";
 
 let accessToken = "";
 
@@ -12,10 +7,6 @@ const setAccessToken = (token) => {
 };
 
 async function request(path, options = {}, requiresAuthentication = true) {
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_URL doit être configurée pour la production.");
-  }
-
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
@@ -31,7 +22,7 @@ async function request(path, options = {}, requiresAuthentication = true) {
     });
   } catch {
     throw new Error(
-      `Impossible de joindre l'API (${API_BASE_URL}). Vérifiez l'URL du backend, son état et sa configuration CORS.`
+      "Impossible de joindre l'API locale. Vérifiez que le backend fonctionne sur http://localhost:5000."
     );
   }
 
