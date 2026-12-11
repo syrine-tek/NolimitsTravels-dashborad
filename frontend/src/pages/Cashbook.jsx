@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../style/Cashbook.css";
 import { getClientFullName } from "../components/clientUtils";
+import { api } from "../api";
 
 const today = () => {
   const date = new Date();
@@ -25,12 +26,14 @@ const agentOptions = ["Syrine", "Eya", "Yassine"];
 const translations = {
   fr: {
     title: "Caisse de l'agence",
-    subtitle: "Suivez les opérations par jour ou par mois et contrôlez les totaux de chaque agent.",
+    subtitle: "Suivez les opérations par jour, par mois ou par année et contrôlez les totaux de chaque agent.",
     date: "Date",
     period: "Afficher par",
     day: "Jour",
     month: "Mois",
     monthLabel: "Mois",
+    year: "Année",
+    yearLabel: "Année",
     add: "Ajouter une opération",
     edit: "Modifier l'opération",
     type: "Type d'opération",
@@ -46,6 +49,10 @@ const translations = {
       "visa-italy": "Paiement visa Italie",
       hotel: "Paiement hôtel",
       ticket: "Paiement billet",
+      sponsoring: "Sponsoring",
+      rent: "Loyer",
+      salary: "Salaire",
+      invoice: "Facture",
     },
     agent: "Agent responsable",
     agentPlaceholder: "Choisir un agent",
@@ -80,6 +87,7 @@ const translations = {
     balance: "Solde de la période",
     transactions: "Opérations",
     monthlyAgentSummary: "Récapitulatif mensuel par agent",
+    yearlyAgentSummary: "Récapitulatif annuel par agent",
     operations: "Opérations",
     unassignedAgent: "Non attribué",
     noTransactions: "Aucune opération enregistrée pour cette période.",
@@ -91,12 +99,14 @@ const translations = {
   },
   en: {
     title: "Agency cashbook",
-    subtitle: "Review transactions by day or month and track totals for each agent.",
+    subtitle: "Review transactions by day, month or year and track totals for each agent.",
     date: "Date",
     period: "View by",
     day: "Day",
     month: "Month",
     monthLabel: "Month",
+    year: "Year",
+    yearLabel: "Year",
     add: "Add transaction",
     edit: "Edit transaction",
     type: "Transaction type",
@@ -112,6 +122,10 @@ const translations = {
       "visa-italy": "Italy visa payment",
       hotel: "Hotel payment",
       ticket: "Flight ticket payment",
+      sponsoring: "Sponsoring",
+      rent: "Rent",
+      salary: "Salary",
+      invoice: "Invoice",
     },
     agent: "Responsible agent",
     agentPlaceholder: "Choose an agent",
@@ -146,6 +160,7 @@ const translations = {
     balance: "Period balance",
     transactions: "Transactions",
     monthlyAgentSummary: "Monthly summary by agent",
+    yearlyAgentSummary: "Yearly summary by agent",
     operations: "Transactions",
     unassignedAgent: "Unassigned",
     noTransactions: "No transactions recorded for this period.",
@@ -157,12 +172,14 @@ const translations = {
   },
   ar: {
     title: "صندوق الوكالة",
-    subtitle: "تابع العمليات حسب اليوم أو الشهر وراقب إجمالي كل وكيل.",
+    subtitle: "تابع العمليات حسب اليوم أو الشهر أو السنة وراقب إجمالي كل وكيل.",
     date: "التاريخ",
     period: "عرض حسب",
     day: "اليوم",
     month: "الشهر",
     monthLabel: "الشهر",
+    year: "السنة",
+    yearLabel: "السنة",
     add: "إضافة عملية",
     edit: "تعديل العملية",
     type: "نوع العملية",
@@ -178,6 +195,10 @@ const translations = {
       "visa-italy": "دفع تأشيرة إيطاليا",
       hotel: "دفع الفندق",
       ticket: "دفع تذكرة الطيران",
+      sponsoring: "الرعاية",
+      rent: "الإيجار",
+      salary: "الراتب",
+      invoice: "فاتورة",
     },
     agent: "الوكيل المسؤول",
     agentPlaceholder: "اختر وكيلاً",
@@ -212,6 +233,7 @@ const translations = {
     balance: "رصيد الفترة",
     transactions: "العمليات",
     monthlyAgentSummary: "ملخص شهري حسب الوكيل",
+    yearlyAgentSummary: "ملخص سنوي حسب الوكيل",
     operations: "العمليات",
     unassignedAgent: "غير محدد",
     noTransactions: "لا توجد عمليات مسجلة لهذه الفترة.",
@@ -240,6 +262,7 @@ function Cashbook({
   clients = [],
   onSave,
   onDelete,
+  onTransferCreated,
 }) {
   const t = translations[language] || translations.fr;
   const categoryOptions = Object.entries(t.categories);
@@ -247,17 +270,89 @@ function Cashbook({
     language === "ar" ? "ar-TN" : language === "en" ? "en-GB" : "fr-TN";
   const [selectedDate, setSelectedDate] = useState(today);
   const [selectedMonth, setSelectedMonth] = useState(() => today().slice(0, 7));
+  const [selectedYear, setSelectedYear] = useState(() => today().slice(0, 4));
   const [periodMode, setPeriodMode] = useState("day");
   const [form, setForm] = useState(emptyEntry);
   const [editingId, setEditingId] = useState("");
   const [selectedClientId, setSelectedClientId] = useState("");
+  const [subsection, setSubsection] = useState("cash");
+  const [bankAccounts, setBankAccounts] = useState([]);
+  const [bankTransactions, setBankTransactions] = useState([]);
+  const [bankReconciliations, setBankReconciliations] = useState([]);
+  const [internalTransfers, setInternalTransfers] = useState([]);
+  const [accountForm, setAccountForm] = useState({
+    name: "",
+    bankName: "",
+    accountNumber: "",
+    iban: "",
+    openingBalance: "",
+  });
+  const [bankForm, setBankForm] = useState({
+    date: today(),
+    reference: "",
+    description: "",
+    type: "income",
+    category: "client-transfer",
+    amount: "",
+    accountId: "",
+    person: "",
+    agent: "",
+    transactionNumber: "",
+    supportingDocument: "",
+    status: "confirmed",
+    reconciled: false,
+    observations: "",
+  });
+  const [transferForm, setTransferForm] = useState({
+    date: today(),
+    direction: "cash-to-bank",
+    amount: "",
+    accountId: "",
+    agent: "",
+    description: "",
+    reference: "",
+  });
+  const [reconciliationForm, setReconciliationForm] = useState({
+    accountId: "",
+    periodMode: "month",
+    period: today().slice(0, 7),
+    statementOpeningBalance: "",
+    statementClosingBalance: "",
+  });
+  const [reconciliationResult, setReconciliationResult] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get("/bank-accounts"),
+      api.get("/bank-transactions"),
+      api.get("/bank-reconciliations"),
+      api.get("/internal-transfers"),
+    ]).then(([accounts, transactions, reconciliations, transfers]) => {
+      if (!active) return;
+      setBankAccounts(accounts);
+      setBankTransactions(transactions);
+      setBankReconciliations(reconciliations);
+      setInternalTransfers(transfers);
+      if (accounts[0]) {
+        setBankForm((previous) => ({ ...previous, accountId: accounts[0].id }));
+        setTransferForm((previous) => ({ ...previous, accountId: accounts[0].id }));
+        setReconciliationForm((previous) => ({ ...previous, accountId: accounts[0].id }));
+      }
+    }).catch(() => {
+      // The existing cashbook remains usable if bank data cannot be loaded.
+    });
+    return () => { active = false; };
+  }, []);
 
   const periodEntries = entries
-    .filter((entry) =>
-      periodMode === "day"
-        ? entry.date === selectedDate
-        : Boolean(selectedMonth) && entry.date?.startsWith(selectedMonth)
-    )
+    .filter((entry) => {
+      if (periodMode === "day") return entry.date === selectedDate;
+      if (periodMode === "month") {
+        return Boolean(selectedMonth) && entry.date?.startsWith(selectedMonth);
+      }
+      return Boolean(selectedYear) && entry.date?.startsWith(selectedYear);
+    })
     .sort((first, second) =>
       periodMode === "day"
         ? (second.createdAt || "").localeCompare(first.createdAt || "")
@@ -290,12 +385,14 @@ function Cashbook({
   );
   const periodLabel = periodMode === "day"
     ? formatDate(selectedDate, locale)
-    : selectedMonth
-      ? new Date(`${selectedMonth}-01T00:00:00`).toLocaleDateString(locale, {
-        month: "long",
-        year: "numeric",
-      })
-      : "—";
+    : periodMode === "month"
+      ? selectedMonth
+        ? new Date(`${selectedMonth}-01T00:00:00`).toLocaleDateString(locale, {
+          month: "long",
+          year: "numeric",
+        })
+        : "—"
+      : selectedYear || "—";
 
   const update = (field, value) =>
     setForm((previous) => ({ ...previous, [field]: value }));
@@ -340,6 +437,127 @@ function Cashbook({
     update("person", selectedClient ? getClientFullName(selectedClient) : "");
   };
 
+  const saveBankAccount = async (event) => {
+    event.preventDefault();
+    try {
+      const saved = await api.post("/bank-accounts", {
+        ...accountForm,
+        openingBalance: Number(accountForm.openingBalance || 0),
+      });
+      setBankAccounts((current) => [saved, ...current]);
+      setAccountForm({ name: "", bankName: "", accountNumber: "", iban: "", openingBalance: "" });
+      setBankForm((previous) => ({ ...previous, accountId: previous.accountId || saved.id }));
+      setTransferForm((previous) => ({ ...previous, accountId: previous.accountId || saved.id }));
+      setReconciliationForm((previous) => ({ ...previous, accountId: previous.accountId || saved.id }));
+    } catch (error) {
+      window.alert(error.message);
+    }
+  };
+
+  const saveBankTransaction = async (event) => {
+    event.preventDefault();
+    if (!bankForm.accountId) {
+      window.alert("Sélectionnez un compte bancaire.");
+      return;
+    }
+    try {
+      const saved = await api.post("/bank-transactions", {
+        ...bankForm,
+        amount: Number(bankForm.amount),
+        supportingDocument: bankForm.supportingDocument || "",
+      });
+      setBankTransactions((current) => [saved, ...current]);
+      setBankForm((previous) => ({
+        date: today(),
+        reference: "",
+        description: "",
+        type: "income",
+        category: "client-transfer",
+        amount: "",
+        accountId: previous.accountId,
+        person: "",
+        agent: "",
+        transactionNumber: "",
+        supportingDocument: "",
+        status: "confirmed",
+        reconciled: false,
+        observations: "",
+      }));
+    } catch (error) {
+      window.alert(error.message);
+    }
+  };
+
+  const saveInternalTransfer = async (event) => {
+    event.preventDefault();
+    if (!transferForm.accountId) {
+      window.alert("Sélectionnez un compte bancaire.");
+      return;
+    }
+    try {
+      const saved = await api.post("/internal-transfers", {
+        ...transferForm,
+        amount: Number(transferForm.amount),
+      });
+      setInternalTransfers((current) => [saved.transfer, ...current]);
+      onTransferCreated?.(saved.cashTransaction);
+      setBankTransactions((current) => [saved.bankTransaction, ...current]);
+      setTransferForm((previous) => ({
+        ...previous,
+        date: today(),
+        amount: "",
+        description: "",
+        reference: "",
+      }));
+    } catch (error) {
+      window.alert(error.message);
+    }
+  };
+
+  const calculateReconciliation = async (event) => {
+    event.preventDefault();
+    if (!reconciliationForm.accountId) {
+      window.alert("Sélectionnez un compte bancaire.");
+      return;
+    }
+    try {
+      const period = reconciliationForm.periodMode === "month"
+        ? reconciliationForm.period
+        : reconciliationForm.period.slice(0, 4);
+      const result = await api.post("/bank-reconciliation/calculate", {
+        ...reconciliationForm,
+        period,
+        statementOpeningBalance: Number(reconciliationForm.statementOpeningBalance),
+        statementClosingBalance: Number(reconciliationForm.statementClosingBalance),
+      });
+      setReconciliationResult(result);
+      setBankReconciliations((current) => [
+        result.reconciliation,
+        ...current.filter((item) =>
+          !(item.accountId === result.reconciliation.accountId &&
+            item.periodMode === result.reconciliation.periodMode &&
+            item.period === result.reconciliation.period)
+        ),
+      ]);
+    } catch (error) {
+      window.alert(error.message);
+    }
+  };
+
+  const toggleBankReconciliation = async (transaction) => {
+    try {
+      const saved = await api.put(`/bank-transactions/${transaction.id}`, {
+        ...transaction,
+        reconciled: !transaction.reconciled,
+      });
+      setBankTransactions((current) =>
+        current.map((item) => item.id === saved.id ? saved : item)
+      );
+    } catch (error) {
+      window.alert(error.message);
+    }
+  };
+
   const deleteEntry = async (id) => {
     if (!window.confirm(t.deleteConfirm)) return;
     if (await onDelete(id) && editingId === id) resetForm();
@@ -347,23 +565,42 @@ function Cashbook({
 
   return (
     <section className={`cashbook-module ${language === "ar" ? "cashbook-rtl" : ""}`}>
+      <nav className="cashbook-subnav" aria-label="Espaces de caisse">
+        <button type="button" className={subsection === "cash" ? "active" : ""} onClick={() => setSubsection("cash")}>
+          CASH – Caisse agence
+        </button>
+        <button type="button" className={subsection === "bank" ? "active" : ""} onClick={() => setSubsection("bank")}>
+          BANK – Banque
+        </button>
+        <button type="button" className={subsection === "reconciliation" ? "active" : ""} onClick={() => setSubsection("reconciliation")}>
+          RAPPROCHEMENT
+        </button>
+      </nav>
+
+      {subsection === "cash" && (
+        <>
       <header className="cashbook-heading">
         <label className="cashbook-period">
           {t.period}
           <select value={periodMode} onChange={(event) => setPeriodMode(event.target.value)}>
             <option value="day">{t.day}</option>
             <option value="month">{t.month}</option>
+            <option value="year">{t.year}</option>
           </select>
         </label>
         <label className="cashbook-date">
-          {periodMode === "day" ? t.date : t.monthLabel}
+          {periodMode === "day" ? t.date : periodMode === "month" ? t.monthLabel : t.yearLabel}
           <input
-            type={periodMode === "day" ? "date" : "month"}
-            value={periodMode === "day" ? selectedDate : selectedMonth}
+            type={periodMode === "day" ? "date" : periodMode === "month" ? "month" : "number"}
+            value={periodMode === "day" ? selectedDate : periodMode === "month" ? selectedMonth : selectedYear}
+            min={periodMode === "year" ? "2000" : undefined}
+            max={periodMode === "year" ? "2100" : undefined}
             onChange={(event) =>
               periodMode === "day"
                 ? setSelectedDate(event.target.value)
-                : setSelectedMonth(event.target.value)
+                : periodMode === "month"
+                  ? setSelectedMonth(event.target.value)
+                  : setSelectedYear(event.target.value)
             }
           />
         </label>
@@ -496,9 +733,9 @@ function Cashbook({
         </table>
       </div>
 
-      {periodMode === "month" && (
+      {(periodMode === "month" || periodMode === "year") && (
         <section className="cashbook-agent-summary">
-          <h3>{t.monthlyAgentSummary}</h3>
+          <h3>{periodMode === "month" ? t.monthlyAgentSummary : t.yearlyAgentSummary}</h3>
           <div className="cashbook-table-wrapper">
             <table className="cashbook-table cashbook-agent-table">
               <thead>
@@ -526,6 +763,311 @@ function Cashbook({
             </table>
           </div>
         </section>
+      )}
+        </>
+      )}
+
+      {subsection === "bank" && (
+        <div className="bank-module">
+          <section className="cashbook-totals" aria-label="Solde bancaire">
+            {bankAccounts.map((account) => {
+              const accountTransactions = bankTransactions.filter((transaction) =>
+                transaction.accountId === account.id &&
+                transaction.status !== "cancelled"
+              );
+              const accountIncome = accountTransactions
+                .filter((transaction) => transaction.type === "income")
+                .reduce((total, transaction) => total + (Number(transaction.amount) || 0), 0);
+              const accountExpense = accountTransactions
+                .filter((transaction) => transaction.type === "expense")
+                .reduce((total, transaction) => total + (Number(transaction.amount) || 0), 0);
+              return (
+                <article className="cashbook-total-card balance-total" key={account.id}>
+                  <span>{account.name}</span>
+                  <strong>{formatMoney(Number(account.openingBalance) + accountIncome - accountExpense, language, locale)}</strong>
+                </article>
+              );
+            })}
+          </section>
+
+          <section className="cashbook-form">
+            <h3>Ajouter un compte bancaire</h3>
+            <form onSubmit={saveBankAccount}>
+              <div className="cashbook-form-grid">
+                <label>Nom du compte
+                  <input required value={accountForm.name} onChange={(event) => setAccountForm((previous) => ({ ...previous, name: event.target.value }))} />
+                </label>
+                <label>Banque
+                  <input value={accountForm.bankName} onChange={(event) => setAccountForm((previous) => ({ ...previous, bankName: event.target.value }))} />
+                </label>
+                <label>Numéro de compte
+                  <input value={accountForm.accountNumber} onChange={(event) => setAccountForm((previous) => ({ ...previous, accountNumber: event.target.value }))} />
+                </label>
+                <label>IBAN
+                  <input value={accountForm.iban} onChange={(event) => setAccountForm((previous) => ({ ...previous, iban: event.target.value }))} />
+                </label>
+                <label>Solde d'ouverture (DT)
+                  <input type="number" step="0.001" value={accountForm.openingBalance} onChange={(event) => setAccountForm((previous) => ({ ...previous, openingBalance: event.target.value }))} />
+                </label>
+              </div>
+              <div className="cashbook-form-actions">
+                <button type="submit" className="cashbook-primary-button">Ajouter le compte</button>
+              </div>
+            </form>
+          </section>
+
+          <section className="cashbook-form">
+            <h3>Nouvelle opération bancaire</h3>
+            <form onSubmit={saveBankTransaction}>
+              <div className="cashbook-form-grid">
+                <label>Date
+                  <input required type="date" value={bankForm.date} onChange={(event) => setBankForm((previous) => ({ ...previous, date: event.target.value }))} />
+                </label>
+                <label>Compte bancaire
+                  <select required value={bankForm.accountId} onChange={(event) => setBankForm((previous) => ({ ...previous, accountId: event.target.value }))}>
+                    <option value="" disabled>Sélectionner un compte</option>
+                    {bankAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+                  </select>
+                </label>
+                <label>Type
+                  <select value={bankForm.type} onChange={(event) => setBankForm((previous) => ({ ...previous, type: event.target.value }))}>
+                    <option value="income">Entrée bancaire</option>
+                    <option value="expense">Sortie bancaire</option>
+                  </select>
+                </label>
+                <label>Catégorie
+                  <select value={bankForm.category} onChange={(event) => setBankForm((previous) => ({ ...previous, category: event.target.value }))}>
+                    {bankForm.type === "income" ? (
+                      <>
+                        <option value="client-transfer">Virement reçu d'un client</option>
+                        <option value="bank-deposit">Versement d'espèces à la banque</option>
+                        <option value="transfer-received">Transfert reçu</option>
+                        <option value="deposit">Dépôt bancaire</option>
+                        <option value="other-income">Autre entrée</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="supplier-transfer">Virement à un fournisseur</option>
+                        <option value="hotel-transfer">Virement à un hôtel</option>
+                        <option value="card-payment">Paiement par carte bancaire</option>
+                        <option value="cash-withdrawal">Retrait bancaire</option>
+                        <option value="bank-fees">Frais bancaires</option>
+                        <option value="cash-transfer">Transfert vers la caisse</option>
+                        <option value="other-expense">Autre sortie</option>
+                      </>
+                    )}
+                  </select>
+                </label>
+                <label>Référence bancaire
+                  <input required value={bankForm.reference} onChange={(event) => setBankForm((previous) => ({ ...previous, reference: event.target.value }))} />
+                </label>
+                <label>Montant (DT)
+                  <input required type="number" min="0.001" step="0.001" value={bankForm.amount} onChange={(event) => setBankForm((previous) => ({ ...previous, amount: event.target.value }))} />
+                </label>
+                <label>Description
+                  <input value={bankForm.description} onChange={(event) => setBankForm((previous) => ({ ...previous, description: event.target.value }))} />
+                </label>
+                <label>Client / fournisseur
+                  <input value={bankForm.person} onChange={(event) => setBankForm((previous) => ({ ...previous, person: event.target.value }))} />
+                </label>
+                <label>Agent responsable
+                  <select required value={bankForm.agent} onChange={(event) => setBankForm((previous) => ({ ...previous, agent: event.target.value }))}>
+                    <option value="" disabled>Choisir un agent</option>
+                    {agentOptions.map((agent) => <option key={agent} value={agent}>{agent}</option>)}
+                  </select>
+                </label>
+                <label>Numéro de transaction
+                  <input value={bankForm.transactionNumber} onChange={(event) => setBankForm((previous) => ({ ...previous, transactionNumber: event.target.value }))} />
+                </label>
+                <label>Pièce justificative (URL / référence)
+                  <input value={bankForm.supportingDocument} onChange={(event) => setBankForm((previous) => ({ ...previous, supportingDocument: event.target.value }))} />
+                </label>
+                <label>Statut
+                  <select value={bankForm.status} onChange={(event) => setBankForm((previous) => ({ ...previous, status: event.target.value }))}>
+                    <option value="pending">En attente</option>
+                    <option value="confirmed">Confirmé</option>
+                    <option value="cancelled">Annulé</option>
+                  </select>
+                </label>
+                <label>Observations
+                  <input value={bankForm.observations} onChange={(event) => setBankForm((previous) => ({ ...previous, observations: event.target.value }))} />
+                </label>
+              </div>
+              <div className="cashbook-form-actions">
+                <button type="submit" className="cashbook-primary-button">Enregistrer l'opération</button>
+              </div>
+            </form>
+          </section>
+
+          <section className="cashbook-form">
+            <h3>Transfert CASH / BANK</h3>
+            <form onSubmit={saveInternalTransfer}>
+              <div className="cashbook-form-grid">
+                <label>Date
+                  <input required type="date" value={transferForm.date} onChange={(event) => setTransferForm((previous) => ({ ...previous, date: event.target.value }))} />
+                </label>
+                <label>Type de transfert
+                  <select value={transferForm.direction} onChange={(event) => setTransferForm((previous) => ({ ...previous, direction: event.target.value }))}>
+                    <option value="cash-to-bank">Caisse vers la banque</option>
+                    <option value="bank-to-cash">Banque vers la caisse</option>
+                  </select>
+                </label>
+                <label>Compte bancaire
+                  <select required value={transferForm.accountId} onChange={(event) => setTransferForm((previous) => ({ ...previous, accountId: event.target.value }))}>
+                    <option value="" disabled>Sélectionner un compte</option>
+                    {bankAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+                  </select>
+                </label>
+                <label>Montant (DT)
+                  <input required type="number" min="0.001" step="0.001" value={transferForm.amount} onChange={(event) => setTransferForm((previous) => ({ ...previous, amount: event.target.value }))} />
+                </label>
+                <label>Agent responsable
+                  <select required value={transferForm.agent} onChange={(event) => setTransferForm((previous) => ({ ...previous, agent: event.target.value }))}>
+                    <option value="" disabled>Choisir un agent</option>
+                    {agentOptions.map((agent) => <option key={agent} value={agent}>{agent}</option>)}
+                  </select>
+                </label>
+                <label>Référence
+                  <input value={transferForm.reference} onChange={(event) => setTransferForm((previous) => ({ ...previous, reference: event.target.value }))} placeholder="Générée automatiquement" />
+                </label>
+              </div>
+              <div className="cashbook-form-actions">
+                <button type="submit" className="cashbook-primary-button">Effectuer le transfert</button>
+              </div>
+            </form>
+          </section>
+
+          <div className="cashbook-table-heading"><h3>Opérations bancaires</h3></div>
+          <div className="cashbook-table-wrapper">
+            <table className="cashbook-table">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Référence</th><th>Type</th><th>Catégorie</th><th>Compte</th><th>Montant</th><th>Statut</th><th>Rapproché</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bankTransactions.length ? bankTransactions.map((transaction) => (
+                  <tr key={transaction.id}>
+                    <td>{formatDate(transaction.date, locale)}</td>
+                    <td>{transaction.reference}</td>
+                    <td>{transaction.type === "income" ? "Entrée" : "Sortie"}</td>
+                    <td>{transaction.category}</td>
+                    <td>{bankAccounts.find((account) => account.id === transaction.accountId)?.name || "—"}</td>
+                    <td className={`cashbook-amount ${transaction.type}`}>
+                      {transaction.type === "expense" ? "−" : "+"}{formatMoney(Number(transaction.amount), language, locale)}
+                    </td>
+                    <td>{transaction.status}</td>
+                    <td>
+                      <button type="button" className="cashbook-secondary-button" onClick={() => toggleBankReconciliation(transaction)}>
+                        {transaction.reconciled ? "Rapproché" : "À rapprocher"}
+                      </button>
+                    </td>
+                  </tr>
+                )) : (
+                  <tr><td className="cashbook-empty" colSpan="8">Aucune opération bancaire.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {subsection === "reconciliation" && (
+        <div className="reconciliation-module">
+          <section className="cashbook-form">
+            <h3>RAPPROCHEMENT BANCAIRE</h3>
+            <form onSubmit={calculateReconciliation}>
+              <div className="cashbook-form-grid">
+                <label>Compte bancaire
+                  <select required value={reconciliationForm.accountId} onChange={(event) => setReconciliationForm((previous) => ({ ...previous, accountId: event.target.value }))}>
+                    <option value="" disabled>Sélectionner un compte</option>
+                    {bankAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+                  </select>
+                </label>
+                <label>Période
+                  <select value={reconciliationForm.periodMode} onChange={(event) => setReconciliationForm((previous) => ({ ...previous, periodMode: event.target.value }))}>
+                    <option value="month">Mensuelle</option>
+                    <option value="year">Annuelle</option>
+                  </select>
+                </label>
+                <label>{reconciliationForm.periodMode === "month" ? "Mois" : "Année"}
+                  <input
+                    required
+                    type={reconciliationForm.periodMode === "month" ? "month" : "number"}
+                    min={reconciliationForm.periodMode === "year" ? "2000" : undefined}
+                    max={reconciliationForm.periodMode === "year" ? "2100" : undefined}
+                    value={reconciliationForm.periodMode === "month" ? reconciliationForm.period : reconciliationForm.period.slice(0, 4)}
+                    onChange={(event) => setReconciliationForm((previous) => ({
+                      ...previous,
+                      period: event.target.value,
+                    }))}
+                  />
+                </label>
+                <label>Solde initial du relevé (DT)
+                  <input required type="number" step="0.001" value={reconciliationForm.statementOpeningBalance} onChange={(event) => setReconciliationForm((previous) => ({ ...previous, statementOpeningBalance: event.target.value }))} />
+                </label>
+                <label>Solde final du relevé (DT)
+                  <input required type="number" step="0.001" value={reconciliationForm.statementClosingBalance} onChange={(event) => setReconciliationForm((previous) => ({ ...previous, statementClosingBalance: event.target.value }))} />
+                </label>
+              </div>
+              <div className="cashbook-form-actions">
+                <button type="submit" className="cashbook-primary-button">Calculer le rapprochement</button>
+              </div>
+            </form>
+          </section>
+
+          {reconciliationResult && (
+            <section className={`reconciliation-status ${reconciliationResult.reconciled ? "success" : "warning"}`}>
+              <strong>{reconciliationResult.reconciled
+                ? "RAPPROCHEMENT RÉUSSI – LES SOLDES CORRESPONDENT"
+                : "ÉCART DÉTECTÉ – VÉRIFICATION NÉCESSAIRE"}</strong>
+              <span>Différence : {formatMoney(reconciliationResult.difference, language, locale)}</span>
+            </section>
+          )}
+
+          {reconciliationResult && (
+            <div className="cashbook-table-wrapper">
+              <table className="cashbook-table reconciliation-table">
+                <thead>
+                  <tr><th>Informations</th><th>NO LIMITS DOCS</th><th>RELEVÉ BANCAIRE</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Solde initial</td><td>{formatMoney(reconciliationResult.opening, language, locale)}</td><td>{formatMoney(reconciliationResult.opening, language, locale)}</td></tr>
+                  <tr><td>Total des entrées</td><td>{formatMoney(reconciliationResult.recordedIncome, language, locale)}</td><td>À saisir / relever</td></tr>
+                  <tr><td>Total des sorties</td><td>{formatMoney(reconciliationResult.recordedExpense, language, locale)}</td><td>À saisir / relever</td></tr>
+                  <tr><td>Solde final</td><td>{formatMoney(reconciliationResult.calculatedClosing, language, locale)}</td><td>{formatMoney(reconciliationResult.statementClosing, language, locale)}</td></tr>
+                  <tr><td>Différence</td><td>{formatMoney(reconciliationResult.difference, language, locale)}</td><td>0 DT attendu</td></tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="cashbook-table-heading"><h3>Historique des rapprochements</h3></div>
+          <div className="cashbook-table-wrapper">
+            <table className="cashbook-table">
+              <thead>
+                <tr><th>Période</th><th>Compte</th><th>Solde initial</th><th>Entrées</th><th>Sorties</th><th>Solde calculé</th><th>Solde relevé</th><th>Différence</th><th>Résultat</th></tr>
+              </thead>
+              <tbody>
+                {bankReconciliations.length ? bankReconciliations.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.period}</td>
+                    <td>{bankAccounts.find((account) => account.id === item.accountId)?.name || "—"}</td>
+                    <td>{formatMoney(item.statementOpeningBalance, language, locale)}</td>
+                    <td>{formatMoney(item.recordedIncome, language, locale)}</td>
+                    <td>{formatMoney(item.recordedExpense, language, locale)}</td>
+                    <td>{formatMoney(item.calculatedClosingBalance, language, locale)}</td>
+                    <td>{formatMoney(item.statementClosingBalance, language, locale)}</td>
+                    <td>{formatMoney(item.difference, language, locale)}</td>
+                    <td>{item.reconciled ? "Réussi" : "Écart"}</td>
+                  </tr>
+                )) : (
+                  <tr><td className="cashbook-empty" colSpan="9">Aucun rapprochement enregistré.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </section>
   );

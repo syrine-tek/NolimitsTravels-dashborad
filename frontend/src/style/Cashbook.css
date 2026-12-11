@@ -2,6 +2,58 @@
   color: #34483b;
 }
 
+.cashbook-subnav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 6px;
+  border: 1px solid #e6e7df;
+  border-radius: 10px;
+  background: #f7f7f2;
+}
+
+.cashbook-subnav button {
+  flex: 1;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #687568;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cashbook-subnav button.active {
+  background: #34483b;
+  color: #fff;
+}
+
+.reconciliation-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.reconciliation-status.success {
+  border: 1px solid #bed1b9;
+  background: #edf4eb;
+  color: #547451;
+}
+
+.reconciliation-status.warning {
+  border: 1px solid #e2beba;
+  background: #fbefed;
+  color: #9b4540;
+}
+
+.reconciliation-table {
+  min-width: 620px;
+}
+
 .cashbook-heading,
 .cashbook-table-heading {
   display: flex;
