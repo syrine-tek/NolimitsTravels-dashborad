@@ -356,6 +356,15 @@
   padding: 12px;
 }
 
+.document-stamp {
+  display: block;
+  max-width: 150px;
+  max-height: 90px;
+  margin-top: 8px;
+  object-fit: contain;
+  object-position: left center;
+}
+
 .invoice-footer {
   background: #34483b;
   color: white;

@@ -26,6 +26,10 @@ const emptyAgencySettings = {
   email: "",
   website: "",
   documentLogo: "",
+  invoiceStamp: "",
+  quoteStamp: "",
+  voucherStamp: "",
+  contractStamp: "",
 };
 
 const loadLanguage = () => {
@@ -303,6 +307,16 @@ function App() {
 
   const openSavedDocument = async (document) => {
     try {
+      if (document.hasAttachment || document.attachment?.dataUrl) {
+        const attachment = await api.get(`/documents/${document.id}/file`);
+        const link = window.document.createElement("a");
+        link.href = attachment.dataUrl;
+        link.download = attachment.name;
+        link.rel = "noopener";
+        link.click();
+        setApiError("");
+        return;
+      }
       const fullDocument = await api.get(`/documents/${document.id}`);
       setSelectedDocument(fullDocument);
       setActivePage(fullDocument.type);
@@ -419,10 +433,20 @@ function App() {
       const saved = id
         ? await api.put(`/documents/${id}`, document)
         : await api.post("/documents", document);
+      const listRecord = saved.attachment?.dataUrl
+        ? {
+            ...saved,
+            hasAttachment: true,
+            attachment: {
+              name: saved.attachment.name,
+              mimeType: saved.attachment.mimeType,
+            },
+          }
+        : saved;
       setDocuments((current) =>
         id
-          ? current.map((item) => item.id === id ? saved : item)
-          : [saved, ...current]
+          ? current.map((item) => item.id === id ? listRecord : item)
+          : [listRecord, ...current]
       );
       setApiError("");
       return saved;
@@ -561,6 +585,10 @@ function App() {
               documentTypes={documentTypes}
               translations={t}
               onOpen={openSavedDocument}
+              onImport={async (document) => {
+                const saved = await saveDocument(document);
+                return Boolean(saved);
+              }}
               onDelete={deleteDocument}
             />
           ) : activePage === "settings" ? (

@@ -142,6 +142,15 @@ const serialize = (record) => {
   return data;
 };
 
+const summarizeDocument = (record) => {
+  const data = serialize(record);
+  if (data.attachment?.dataUrl) {
+    data.hasAttachment = true;
+    delete data.attachment.dataUrl;
+  }
+  return data;
+};
+
 const normalizeInput = (Model, body) => {
   const data = { ...body };
   if (Model === Client) {
@@ -187,7 +196,7 @@ const createCollectionRoutes = (Model, path) => {
   router.get(`/${path}`, async (req, res, next) => {
     try {
       const records = await Model.find().sort({ createdAt: -1 });
-      const data = records.map(serialize);
+      const data = records.map(Model === Document ? summarizeDocument : serialize);
       if (Model === Document) data.forEach((record) => delete record.payload);
       res.json({ data });
     } catch (error) {
@@ -286,6 +295,27 @@ router.get("/documents/next-number", async (req, res, next) => {
       });
     }
     res.json({ data: { number: await getNextDocumentNumber(type) } });
+  } catch (error) {
+    sendError(error, next);
+  }
+});
+
+router.get("/documents/:id/file", async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid record id" });
+    }
+    const record = await Document.findById(req.params.id).select("attachment");
+    if (!record?.attachment?.dataUrl) {
+      return res.status(404).json({ success: false, message: "Document file not found" });
+    }
+    res.json({
+      data: {
+        name: record.attachment.name,
+        mimeType: record.attachment.mimeType,
+        dataUrl: record.attachment.dataUrl,
+      },
+    });
   } catch (error) {
     sendError(error, next);
   }

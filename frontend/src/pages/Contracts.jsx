@@ -680,7 +680,9 @@ function Contracts({ language = "fr", agency, clients = [], document, onSave, on
 								<strong>{t.agencySignature}</strong>
 								<p>{agency.companyName}</p>
 								<p>{t.representedBy}</p>
-								<div className="contract-signature-box" />
+								<div className="contract-signature-box">
+									{agency.contractStamp && <img className="document-stamp" src={agency.contractStamp} alt={t.agencySignature} />}
+								</div>
 							</section>
 							<section>
 								<strong>{t.clientSignature}</strong>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "../style/History.css";
 
 const normalize = (value) =>
@@ -14,19 +14,71 @@ const formatDate = (date) => {
   return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString();
 };
 
-function History({ documents, documentTypes, translations, onOpen, onDelete }) {
+function History({ documents, documentTypes, translations, onOpen, onImport, onDelete }) {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [deletingId, setDeletingId] = useState("");
+  const [importType, setImportType] = useState("invoice");
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState("");
+  const fileInputRef = useRef(null);
   const t = translations;
   const statuses = ["paid", "pending", "generated"];
+
+  const importDocument = async (event) => {
+    event.preventDefault();
+    const input = fileInputRef.current;
+    const file = input?.files?.[0];
+    if (!file) {
+      setImportError(t.archiveFileRequired);
+      return;
+    }
+    if (!["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setImportError(t.archiveFileTypeError);
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImportError(t.archiveFileSizeError);
+      return;
+    }
+
+    setImporting(true);
+    setImportError("");
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") resolve(reader.result);
+          else reject(new Error(t.archiveFileReadError));
+        };
+        reader.onerror = () => reject(new Error(t.archiveFileReadError));
+        reader.readAsDataURL(file);
+      });
+      const success = await onImport({
+        type: importType,
+        number: file.name.replace(/\.[^.]+$/, "").slice(0, 100) || file.name.slice(0, 100),
+        client: "",
+        date: new Date().toISOString().slice(0, 10),
+        amount: 0,
+        status: "generated",
+        attachment: { name: file.name, mimeType: file.type, dataUrl },
+      });
+      if (!success) throw new Error(t.archiveFileSaveError);
+      input.value = "";
+    } catch (error) {
+      setImportError(error.message || t.archiveFileReadError);
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const filteredDocuments = documents
     .filter((document) => {
       const searchableText = normalize([
         document.number || document.id,
         document.client,
+        document.attachment?.name,
         document.amount,
         t[document.type],
         t[document.status],
@@ -60,6 +112,29 @@ function History({ documents, documentTypes, translations, onOpen, onDelete }) {
 
   return (
     <section className="history-page">
+      <form className="history-import" onSubmit={importDocument}>
+        <h2>{t.importArchiveDocument}</h2>
+        <div className="history-import-fields">
+          <label>
+            <span>{t.type}</span>
+            <select value={importType} onChange={(event) => setImportType(event.target.value)}>
+              {documentTypes.map((type) => (
+                <option value={type.id} key={type.id}>{type.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="history-file-field">
+            <span>{t.archiveFile}</span>
+            <input ref={fileInputRef} type="file" accept=".pdf,image/png,image/jpeg,image/webp,application/pdf" />
+          </label>
+          <button className="history-import-submit" type="submit" disabled={importing}>
+            {importing ? t.archiveFileSaving : t.archiveFileSave}
+          </button>
+        </div>
+        <small>{t.archiveFileHelp}</small>
+        {importError && <p className="history-import-error" role="alert">{importError}</p>}
+      </form>
+
       <div className="history-controls">
         <label className="history-search">
           <span>{t.searchHistory}</span>
@@ -124,9 +199,9 @@ function History({ documents, documentTypes, translations, onOpen, onDelete }) {
                 <tr key={document.id}>
                   <td className="reference-cell">{document.number || document.id}</td>
                   <td>{t[document.type]}</td>
-                  <td>{document.client}</td>
+                  <td>{document.client || document.attachment?.name || "—"}</td>
                   <td>{formatDate(document.date)}</td>
-                  <td>{document.amount == null ? "—" : `${Number(document.amount).toLocaleString()} DT`}</td>
+                  <td>{document.hasAttachment || document.attachment?.dataUrl ? "—" : document.amount == null ? "—" : `${Number(document.amount).toLocaleString()} DT`}</td>
                   <td>
                     <span className={`status ${document.status}`}>
                       {t[document.status]}
@@ -138,9 +213,9 @@ function History({ documents, documentTypes, translations, onOpen, onDelete }) {
                         className="history-open"
                         type="button"
                         onClick={() => onOpen(document)}
-                        aria-label={`${t.editDocument} ${document.number || document.id}`}
+                        aria-label={`${document.hasAttachment || document.attachment?.dataUrl ? t.downloadArchiveFile : t.editDocument} ${document.number || document.id}`}
                       >
-                        {t.editDocument}
+                        {document.hasAttachment || document.attachment?.dataUrl ? t.downloadArchiveFile : t.editDocument}
                       </button>
                       <button
                         className="history-delete"

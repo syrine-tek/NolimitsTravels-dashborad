@@ -488,6 +488,7 @@ function HotelVoucher({ language = "fr", agency, clients = [], document, onSave,
 
 					<section className="voucher-signature">
 						<small>{t.signature}</small>
+						{agency.voucherStamp && <img className="document-stamp" src={agency.voucherStamp} alt={t.signature} />}
 					</section>
 
 					<footer className="voucher-footer">

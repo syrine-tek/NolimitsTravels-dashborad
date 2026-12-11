@@ -771,6 +771,7 @@ function Invoices({ language = "fr", agency, clients = [], document, onSave, onV
         <div className="invoice-bottom">
           <div className="invoice-signature">
             <small>{t.signature}</small>
+            {agency.invoiceStamp && <img className="document-stamp" src={agency.invoiceStamp} alt={t.signature} />}
           </div>
 
           <footer className="invoice-footer">

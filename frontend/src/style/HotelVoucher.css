@@ -355,6 +355,11 @@
   border-radius: 5px;
 }
 
+.voucher-signature .document-stamp {
+  margin-inline: auto;
+  object-position: center;
+}
+
 .voucher-signature small {
   color: #7b8278;
   font-size: 7px;

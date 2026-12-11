@@ -303,6 +303,12 @@
   border-radius: 5px;
 }
 
+.contract-signature-box .document-stamp {
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+}
+
 .contract-footer {
   display: flex;
   flex-wrap: wrap;

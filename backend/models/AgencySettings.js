@@ -14,6 +14,30 @@ const agencySettingsSchema = new mongoose.Schema(
       maxlength: 700000,
       match: /^(|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2})$/,
     },
+    invoiceStamp: {
+      type: String,
+      default: "",
+      maxlength: 700000,
+      match: /^(|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2})$/,
+    },
+    quoteStamp: {
+      type: String,
+      default: "",
+      maxlength: 700000,
+      match: /^(|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2})$/,
+    },
+    voucherStamp: {
+      type: String,
+      default: "",
+      maxlength: 700000,
+      match: /^(|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2})$/,
+    },
+    contractStamp: {
+      type: String,
+      default: "",
+      maxlength: 700000,
+      match: /^(|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2})$/,
+    },
   },
   { timestamps: true }
 );

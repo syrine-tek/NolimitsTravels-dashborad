@@ -656,6 +656,7 @@ function Quotes({ language = "fr", agency, clients = [], document, onSave, onVie
 				<div className="invoice-bottom">
 					<div className="invoice-signature">
 						<small>{t.signature}</small>
+						{agency.quoteStamp && <img className="document-stamp" src={agency.quoteStamp} alt={t.signature} />}
 					</div>
 					<footer className="invoice-footer">
 						<span>Tél. {agency.phone}</span>

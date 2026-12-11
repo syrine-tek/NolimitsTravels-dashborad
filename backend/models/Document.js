@@ -17,6 +17,18 @@ const documentSchema = new mongoose.Schema(
       enum: ["paid", "pending", "generated"],
       default: "generated",
     },
+    attachment: {
+      name: { type: String, trim: true, maxlength: 255 },
+      mimeType: {
+        type: String,
+        enum: ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+      },
+      dataUrl: {
+        type: String,
+        maxlength: 7000000,
+        match: /^data:(?:application\/pdf|image\/(?:png|jpeg|webp));base64,[A-Za-z0-9+/]+={0,2}$/,
+      },
+    },
     payload: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }

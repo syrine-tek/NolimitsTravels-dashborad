@@ -14,7 +14,9 @@ function Settings({
   const [draft, setDraft] = useState(settings);
   const [saved, setSaved] = useState(false);
   const [logoError, setLogoError] = useState("");
+  const [stampErrors, setStampErrors] = useState({});
   const logoInputRef = useRef(null);
+  const stampInputRefs = useRef({});
   const t = translations;
 
   const updateField = (field, value) => {
@@ -32,7 +34,11 @@ function Settings({
     if (reset) {
       setDraft(defaultSettings);
       setLogoError("");
+      setStampErrors({});
       if (logoInputRef.current) logoInputRef.current.value = "";
+      Object.values(stampInputRefs.current).forEach((input) => {
+        if (input) input.value = "";
+      });
     }
     setSaved(false);
   };
@@ -70,6 +76,42 @@ function Settings({
     setLogoError("");
     if (logoInputRef.current) logoInputRef.current.value = "";
   };
+
+  const handleStampChange = (field, event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setStampErrors((current) => ({ ...current, [field]: t.documentLogoTypeError }));
+      return;
+    }
+    if (file.size > 500 * 1024) {
+      setStampErrors((current) => ({ ...current, [field]: t.documentLogoSizeError }));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        setStampErrors((current) => ({ ...current, [field]: t.documentLogoReadError }));
+        return;
+      }
+      updateField(field, reader.result);
+      setStampErrors((current) => ({ ...current, [field]: "" }));
+    };
+    reader.onerror = () =>
+      setStampErrors((current) => ({ ...current, [field]: t.documentLogoReadError }));
+    reader.readAsDataURL(file);
+  };
+
+  const stampFields = [
+    ["invoiceStamp", t.invoiceStamp],
+    ["quoteStamp", t.quoteStamp],
+    ["voucherStamp", t.voucherStamp],
+    ["contractStamp", t.contractStamp],
+  ];
 
   return (
     <section className="settings-page">
@@ -148,6 +190,39 @@ function Settings({
               )}
               {logoError && <span className="settings-upload-error" role="alert">{logoError}</span>}
             </div>
+            {stampFields.map(([field, label]) => (
+              <div className="settings-field full-width" key={field}>
+                <span>{label}</span>
+                {draft[field] ? (
+                  <div className="settings-logo-preview settings-stamp-preview">
+                    <img src={draft[field]} alt={label} />
+                  </div>
+                ) : (
+                  <p className="settings-stamp-empty">{t.noStampConfigured}</p>
+                )}
+                <input
+                  ref={(input) => { stampInputRefs.current[field] = input; }}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(event) => handleStampChange(field, event)}
+                  aria-label={label}
+                />
+                <small>{t.documentStampHelp}</small>
+                {draft[field] && (
+                  <button
+                    className="settings-reset settings-logo-remove"
+                    type="button"
+                    onClick={() => {
+                      updateField(field, "");
+                      setStampErrors((current) => ({ ...current, [field]: "" }));
+                    }}
+                  >
+                    {t.removeDocumentStamp}
+                  </button>
+                )}
+                {stampErrors[field] && <span className="settings-upload-error" role="alert">{stampErrors[field]}</span>}
+              </div>
+            ))}
           </div>
 
           <div className="settings-language">
