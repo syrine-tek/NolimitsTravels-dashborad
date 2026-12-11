@@ -4,7 +4,7 @@ const documentSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ["invoice", "quote", "voucher", "contract"],
+      enum: ["invoice", "quote", "voucher", "contract", "other"],
       required: true,
     },
     number: { type: String, required: true, trim: true },

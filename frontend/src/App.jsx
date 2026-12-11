@@ -478,6 +478,10 @@ function App() {
     { id: "voucher", icon: "⌂", label: t.voucher },
     { id: "contract", icon: "▣", label: t.contract }
   ];
+  const archiveDocumentTypes = [
+    ...documentTypes,
+    { id: "other", label: t.other }
+  ];
 
   const stats = [
     { label: t.total, value: String(documents.length), icon: "▤" },
@@ -582,7 +586,7 @@ function App() {
           ) : activePage === "history" || activePage === "documents" ? (
             <History
               documents={documents}
-              documentTypes={documentTypes}
+              documentTypes={archiveDocumentTypes}
               translations={t}
               onOpen={openSavedDocument}
               onImport={async (document) => {

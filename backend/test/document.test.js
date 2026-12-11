@@ -38,6 +38,16 @@ test("archive documents accept supported uploaded files", async () => {
   await document.validate();
 });
 
+test("archive documents accept the other type", async () => {
+  const document = new Document({
+    type: "other",
+    number: "miscellaneous-file",
+    date: "2026-12-11",
+  });
+
+  await document.validate();
+});
+
 test("archive documents reject unsupported attachment formats", async () => {
   const document = new Document({
     type: "invoice",
