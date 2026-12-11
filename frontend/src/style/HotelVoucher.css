@@ -12,6 +12,9 @@
 
 .voucher-toolbar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   grid-column: 1 / -1;
   justify-content: flex-end;
 }

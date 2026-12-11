@@ -72,6 +72,30 @@
   font: inherit;
 }
 
+.reservation-reference-input {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #dedfd6;
+  border-radius: 7px;
+  background: #fbfbf8;
+  color: #687568;
+}
+
+.reservation-reference-input:focus-within {
+  border-color: #899078;
+}
+
+.reservation-form-grid .reservation-reference-input input {
+  flex: 1;
+  padding: 11px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .reservation-form-grid textarea {
   resize: vertical;
 }

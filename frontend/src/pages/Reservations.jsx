@@ -193,6 +193,14 @@ const fullName = (client) =>
 const formatDate = (value, locale) =>
   value ? new Date(`${value}T00:00:00`).toLocaleDateString(locale) : "—";
 
+const getReferenceNumber = (value = "") =>
+  value.trim().replace(/^ref(?:\s*:\s*|\s+)/i, "");
+
+const formatReservationReference = (value) => {
+  const referenceNumber = getReferenceNumber(value || "");
+  return referenceNumber ? `Ref ${referenceNumber}` : "—";
+};
+
 const isHotelReservation = (type) =>
   type === "hotel" || type === "booking" || type.startsWith("hotel-");
 
@@ -313,6 +321,7 @@ function Reservations({
     setForm({
       ...emptyReservation(),
       ...reservation,
+      confirmationNumber: getReferenceNumber(reservation.confirmationNumber || ""),
       type: reservation.type.startsWith("hotel-") ? "hotel" : reservation.type,
     });
     setEditingId(reservation.id);
@@ -350,7 +359,14 @@ function Reservations({
               </select>
             </label>
             <label>{t.reference}
-              <input value={form.confirmationNumber} onChange={(event) => update("confirmationNumber", event.target.value)} />
+              <span className="reservation-reference-input">
+                <span aria-hidden="true">Ref</span>
+                <input
+                  value={form.confirmationNumber}
+                  onChange={(event) => update("confirmationNumber", event.target.value)}
+                  placeholder="528072"
+                />
+              </span>
             </label>
             <label>{form.type === "hotel" ? t.provider : form.type === "booking" ? t.bookingProvider : t.airline}
               <input value={form.provider} onChange={(event) => update("provider", event.target.value)} />
@@ -457,7 +473,7 @@ function Reservations({
             <tbody>
               {filteredReservations.map((reservation) => (
                 <tr key={reservation.id}>
-                  <td>{reservation.confirmationNumber || "—"}</td>
+                  <td>{formatReservationReference(reservation.confirmationNumber)}</td>
                   <td>{reservation.clientName || "—"}</td>
                   <td>{reservationTypeLabel(reservation.type, t)}</td>
                   <td>{isHotelReservation(reservation.type) ? [reservation.provider, reservation.destination].filter(Boolean).join(" · ") || "—" : `${reservation.origin || "—"} → ${reservation.destination || "—"}`}</td>
