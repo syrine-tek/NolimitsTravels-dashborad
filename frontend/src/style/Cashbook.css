@@ -2,63 +2,12 @@
   color: #34483b;
 }
 
-.cashbook-subnav {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding: 6px;
-  border: 1px solid #e6e7df;
-  border-radius: 10px;
-  background: #f7f7f2;
-}
-
-.cashbook-subnav button {
-  flex: 1;
-  padding: 11px 12px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #687568;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.cashbook-subnav button.active {
-  background: #34483b;
-  color: #fff;
-}
-
-.reconciliation-status {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 18px 0;
-  padding: 16px 18px;
-  border-radius: 9px;
-  font-size: 13px;
-}
-
-.reconciliation-status.success {
-  border: 1px solid #bed1b9;
-  background: #edf4eb;
-  color: #547451;
-}
-
-.reconciliation-status.warning {
-  border: 1px solid #e2beba;
-  background: #fbefed;
-  color: #9b4540;
-}
-
-.reconciliation-table {
-  min-width: 620px;
-}
-
 .cashbook-heading,
 .cashbook-table-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 18px;
   margin-bottom: 18px;
 }
@@ -82,6 +31,21 @@
   min-width: 150px;
 }
 
+.cashbook-operation-filter {
+  display: flex;
+  min-width: 190px;
+  flex-direction: column;
+  gap: 7px;
+  color: #687568;
+  font-size: 12px;
+}
+
+.cashbook-custom-period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
 .cashbook-storage-error {
   margin: 0 0 16px;
   padding: 11px 14px;
@@ -96,6 +60,7 @@
 
 .cashbook-date input,
 .cashbook-period select,
+.cashbook-operation-filter select,
 .cashbook-form-grid input,
 .cashbook-form-grid select {
   width: 100%;
@@ -113,6 +78,92 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 22px;
+}
+
+.cashbook-account-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cashbook-account-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e6e7df;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.cashbook-account-card h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+
+.cashbook-account-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cashbook-account-metrics div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cashbook-account-metrics span,
+.cashbook-account-balance span,
+.cashbook-grand-total span {
+  color: #687568;
+  font-size: 12px;
+}
+
+.cashbook-account-metrics strong {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+
+.cash-account .cashbook-account-balance strong {
+  color: #547451;
+}
+
+.bank-account .cashbook-account-balance strong {
+  color: #34483b;
+}
+
+.cashbook-account-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #e6e7df;
+}
+
+.cashbook-account-balance strong,
+.cashbook-grand-total strong {
+  font-size: clamp(20px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.cashbook-account-balance.negative strong {
+  color: #a54b4b;
+}
+
+.cashbook-grand-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  background: #f0f2ed;
 }
 
 .cashbook-total-card {
@@ -211,6 +262,10 @@
   margin-bottom: 0;
 }
 
+.cashbook-table-heading h3 {
+  margin-right: auto;
+}
+
 .cashbook-table-wrapper {
   overflow-x: auto;
   border: 1px solid #eae7dc;
@@ -295,6 +350,26 @@
 
   .cashbook-totals {
     grid-template-columns: 1fr;
+  }
+
+  .cashbook-account-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .cashbook-custom-period {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .cashbook-custom-period .cashbook-date,
+  .cashbook-operation-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cashbook-table-heading {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .cashbook-form {

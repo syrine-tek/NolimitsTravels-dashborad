@@ -546,9 +546,6 @@ function App() {
               clients={clients}
               onSave={saveCashbookEntry}
               onDelete={deleteCashbookEntry}
-              onTransferCreated={(transaction) =>
-                setCashbookEntries((current) => [transaction, ...current])
-              }
             />
           ) : activePage === "invoice" ? (
             <Invoices language={language} agency={agencySettings} clients={clients} document={selectedDocument} onSave={saveDocument} onViewArchive={() => navigateToPage("history")} archiveLabel={t.viewArchive} />

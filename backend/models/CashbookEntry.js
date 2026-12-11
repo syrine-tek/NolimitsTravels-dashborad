@@ -10,9 +10,6 @@ const cashbookEntrySchema = new mongoose.Schema(
     person: { type: String, default: "" },
     paymentMethod: { type: String, default: "" },
     amount: { type: Number, required: true, min: 0.001 },
-    reference: { type: String, default: "", trim: true },
-    transferReference: { type: String, default: "", trim: true },
-    observations: { type: String, default: "" },
   },
   { timestamps: true }
 );
