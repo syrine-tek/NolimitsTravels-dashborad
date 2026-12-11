@@ -326,6 +326,9 @@ function App() {
     }
   };
 
+  const previewSavedDocument = (document) =>
+    api.get(`/documents/${document.id}/file`);
+
   const saveAgencySettings = async (nextSettings) => {
     try {
       const saved = await api.put("/settings", nextSettings);
@@ -593,6 +596,7 @@ function App() {
                 const saved = await saveDocument(document);
                 return Boolean(saved);
               }}
+              onPreview={previewSavedDocument}
               onDelete={deleteDocument}
             />
           ) : activePage === "settings" ? (

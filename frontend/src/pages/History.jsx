@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../style/History.css";
 
 const normalize = (value) =>
@@ -14,7 +14,7 @@ const formatDate = (date) => {
   return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString();
 };
 
-function History({ documents, documentTypes, translations, onOpen, onImport, onDelete }) {
+function History({ documents, documentTypes, translations, onOpen, onImport, onPreview, onDelete }) {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -22,9 +22,41 @@ function History({ documents, documentTypes, translations, onOpen, onImport, onD
   const [importType, setImportType] = useState("invoice");
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
+  const [previewFile, setPreviewFile] = useState(null);
+  const [previewingId, setPreviewingId] = useState("");
+  const [previewError, setPreviewError] = useState("");
   const fileInputRef = useRef(null);
   const t = translations;
   const statuses = ["paid", "pending", "generated"];
+
+  useEffect(() => {
+    if (!previewFile) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setPreviewFile(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [previewFile]);
+
+  const viewArchiveDocument = async (document) => {
+    setPreviewingId(document.id);
+    setPreviewError("");
+    try {
+      setPreviewFile(await onPreview(document));
+    } catch (error) {
+      setPreviewError(error.message || t.archivePreviewError);
+    } finally {
+      setPreviewingId("");
+    }
+  };
+
+  const downloadPreviewFile = () => {
+    const link = window.document.createElement("a");
+    link.href = previewFile.dataUrl;
+    link.download = previewFile.name;
+    link.rel = "noopener";
+    link.click();
+  };
 
   const importDocument = async (event) => {
     event.preventDefault();
@@ -176,6 +208,8 @@ function History({ documents, documentTypes, translations, onOpen, onImport, onD
         </button>
       </div>
 
+      {previewError && <p className="history-import-error" role="alert">{previewError}</p>}
+
       <p className="history-count" aria-live="polite">
         {filteredDocuments.length} {t.historyResults}
       </p>
@@ -209,14 +243,36 @@ function History({ documents, documentTypes, translations, onOpen, onImport, onD
                   </td>
                   <td>
                     <div className="history-row-actions">
-                      <button
-                        className="history-open"
-                        type="button"
-                        onClick={() => onOpen(document)}
-                        aria-label={`${document.hasAttachment || document.attachment?.dataUrl ? t.downloadArchiveFile : t.editDocument} ${document.number || document.id}`}
-                      >
-                        {document.hasAttachment || document.attachment?.dataUrl ? t.downloadArchiveFile : t.editDocument}
-                      </button>
+                      {document.hasAttachment || document.attachment?.dataUrl ? (
+                        <>
+                          <button
+                            className="history-open"
+                            type="button"
+                            onClick={() => viewArchiveDocument(document)}
+                            disabled={Boolean(previewingId)}
+                            aria-label={`${t.viewArchiveFile} ${document.number || document.id}`}
+                          >
+                            {previewingId === document.id ? t.archivePreviewLoading : t.viewArchiveFile}
+                          </button>
+                          <button
+                            className="history-open"
+                            type="button"
+                            onClick={() => onOpen(document)}
+                            aria-label={`${t.downloadArchiveFile} ${document.number || document.id}`}
+                          >
+                            {t.downloadArchiveFile}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          className="history-open"
+                          type="button"
+                          onClick={() => onOpen(document)}
+                          aria-label={`${t.editDocument} ${document.number || document.id}`}
+                        >
+                          {t.editDocument}
+                        </button>
+                      )}
                       <button
                         className="history-delete"
                         type="button"
@@ -238,6 +294,36 @@ function History({ documents, documentTypes, translations, onOpen, onImport, onD
           </tbody>
         </table>
       </div>
+
+      {previewFile && (
+        <div className="history-preview-backdrop" onClick={(event) => {
+          if (event.target === event.currentTarget) setPreviewFile(null);
+        }}>
+          <section className="history-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="history-preview-title">
+            <header className="history-preview-header">
+              <h2 id="history-preview-title">{previewFile.name}</h2>
+              <button type="button" className="history-preview-close" onClick={() => setPreviewFile(null)} aria-label={t.archivePreviewClose}>
+                ×
+              </button>
+            </header>
+            <div className="history-preview-content">
+              {previewFile.mimeType === "application/pdf" ? (
+                <iframe src={previewFile.dataUrl} title={previewFile.name} />
+              ) : (
+                <img src={previewFile.dataUrl} alt={previewFile.name} />
+              )}
+            </div>
+            <footer className="history-preview-footer">
+              <button type="button" className="history-open" onClick={downloadPreviewFile}>
+                {t.downloadArchiveFile}
+              </button>
+              <button type="button" className="history-clear" onClick={() => setPreviewFile(null)}>
+                {t.archivePreviewClose}
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
     </section>
   );
 }
